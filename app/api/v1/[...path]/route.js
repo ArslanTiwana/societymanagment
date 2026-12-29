@@ -1,3 +1,4 @@
+import { accessApi } from '../../../../lib/access/api.mjs'
 import { cookies } from 'next/headers'
 import { database, signIn, signOut, sessionCookie } from '../../../../lib/data.mjs'
 import { mutate, workspace } from '../../../../lib/societies.mjs'
@@ -10,6 +11,7 @@ async function route(req, ctx) {
   try {
     const path = (await ctx.params).path.join('/')
     const jar = await cookies()
+    if (path.startsWith('access/')) return await accessApi(req, path.split('/'), jar)
     const token = jar.get(sessionCookie)?.value
     const db = database()
     if (req.method === 'GET') {

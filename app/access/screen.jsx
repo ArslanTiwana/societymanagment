@@ -1,0 +1,481 @@
+'use client'
+import { useEffect, useState } from 'react'
+import {
+  ArrowRight,
+  ArrowLeft,
+  PanelLeft,
+  UserRound,
+  UsersRound,
+  House,
+  ShieldCheck,
+  History,
+  ClipboardList,
+  Menu,
+  X,
+  LogOut,
+  Check,
+  FileText,
+  ContactRound,
+  BriefcaseBusiness,
+} from 'lucide-react'
+import { Mark, theme, Field, Password, Drawer, Tag } from '../kit'
+import { labels, can } from '../../lib/access/policy.mjs'
+import {
+  Registry,
+  PropertyList,
+  Tasks,
+  Roles,
+  Log,
+  Requests,
+  Home,
+  Household,
+  Activity,
+  Profile,
+} from './views'
+import { Actions } from './actions'
+
+async function call(path, body) {
+  const res = await fetch(path, {
+    cache: 'no-store',
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  const data = await res.json().catch(() => null)
+  if (!res.ok || !data) {
+    if (res.status === 401 && !path.endsWith('/login')) location.reload()
+    throw Error(data?.error || 'Connection interrupted. Please try again.')
+  }
+  return data
+}
+export function SignIn({ surface, slug, profile }) {
+  const [error, problem] = useState(''),
+    [busy, setBusy] = useState(false),
+    [forgot, toggle] = useState(false),
+    [done, complete] = useState('')
+  const [link, read] = useState([])
+  useEffect(() => {
+    if (surface === 'verify') read(location.hash.slice(1).split('/'))
+  }, [surface])
+  const verify = surface === 'verify',
+    staff = surface === 'staff',
+    resident = surface === 'resident'
+  const title = staff
+    ? 'Staff sign in'
+    : forgot
+      ? 'Recover owner access'
+      : verify
+        ? link[0] === 'reset'
+          ? 'Reset password'
+          : 'Confirm your email'
+        : 'Resident sign in'
+  async function submit(e) {
+    e.preventDefault()
+    const fields = Object.fromEntries(new FormData(e.currentTarget))
+    setBusy(true)
+    problem('')
+    try {
+      const path = '/api/v1/access/' + slug + '/'
+      if (forgot || verify) {
+        const result = await call(path + 'resident/recovery', {
+          op: forgot ? 'forgot' : 'verify',
+          ...fields,
+          token: link[1],
+        })
+        complete(
+          forgot
+            ? 'If the owner account has a verified email, a reset link will arrive there.'
+            : result.verify
+              ? 'Check the new address to finish verification.'
+              : link[0] === 'reset'
+                ? 'Password updated. Sign in again.'
+                : 'Your email has been verified.',
+        )
+      } else {
+        await call(path + surface + '/login', fields)
+        location.replace('/' + slug + '/' + surface)
+      }
+    } catch (e) {
+      problem(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <main className="center" style={theme(profile)}>
+      <title>{title + ' · ' + profile.name}</title>
+      <section className="entry panel">
+        <div className="mast">
+          <div className="brand">
+            <Mark profile={profile} />
+            {profile.name}
+          </div>
+        </div>
+        <form className="stack access-login" onSubmit={submit}>
+          <h1>{title}</h1>
+          {done ? (
+            <>
+              <p>{done}</p>
+              <a className="btn dark" href={'/' + slug + '/resident'}>
+                Resident sign in
+              </a>
+            </>
+          ) : (
+            <>
+              {!verify && (
+                <Field
+                  label={
+                    staff ? 'Employee ID' : forgot ? 'Membership number' : 'Membership number or login ID'
+                  }
+                  name={forgot ? 'login' : 'username'}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                />
+              )}
+              {!forgot && (!verify || link[0] === 'reset') && (
+                <Password label={verify ? 'New password' : 'Password'} fresh={verify} />
+              )}
+              {error && (
+                <div className="error" role="alert">
+                  {error}
+                </div>
+              )}
+              <button className="btn dark" disabled={busy}>
+                {busy ? 'Please wait…' : forgot ? 'Send reset link' : verify ? 'Confirm' : 'Sign in'}{' '}
+                <ArrowRight size={17} />
+              </button>
+              {resident && (
+                <button
+                  type="button"
+                  className="bare"
+                  onClick={() => {
+                    toggle(!forgot)
+                    problem('')
+                  }}
+                >
+                  {forgot ? 'Back to sign in' : 'Forgot your password?'}
+                </button>
+              )}
+              {forgot && (
+                <small>
+                  Family members and renters can ask their owner or the society office for a replacement
+                  password. Owners without verified email can visit the office.
+                </small>
+              )}
+              <div className="portal-nav">
+                <a href={'/' + slug}>Society office</a>
+                <a href={'/' + slug + (staff ? '/resident' : '/staff')}>
+                  {staff ? 'Resident' : 'Staff'} sign in
+                </a>
+              </div>
+            </>
+          )}
+        </form>
+      </section>
+    </main>
+  )
+}
+const panels = {
+  owners: ['Owners', UsersRound, Registry],
+  properties: ['Property access', House, PropertyList],
+  households: ['Family & renters', ContactRound, Registry],
+  employees: ['Employees', BriefcaseBusiness, Registry],
+  roles: ['Roles & permissions', ShieldCheck, Roles],
+  work: ['Work assignments', ClipboardList, Tasks],
+  requests: ['Resident requests', ContactRound, Requests],
+  audit: ['Account log', History, Log],
+  home: ['My property', House, Home],
+  family: ['Family accounts', UsersRound, Household],
+  rentals: ['Renters', ContactRound, Household],
+  activity: ['Household activity', FileText, Activity],
+  profile: ['My account', UserRound, Profile],
+}
+export function Access({ initial, surface }) {
+  const [data, set] = useState(initial),
+    [page, setPage] = useState(''),
+    [property, pick] = useState(''),
+    [drawer, show] = useState(null)
+  const [busy, wait] = useState(false),
+    [error, problem] = useState(''),
+    [notice, toast] = useState(''),
+    [small, collapse] = useState(false),
+    [mobile, menu] = useState(false)
+  const { actor, society, properties, manage, review, residents } = data
+  const office = surface === 'office',
+    resident = surface === 'resident',
+    owner = actor.kind === 'owner'
+  const prop = properties.find((p) => p.id === property) || properties[0]
+  const enabled = society.modules['02'] === 'Enabled'
+  const pages = resident
+    ? ['home', ...(owner ? ['family', 'rentals'] : []), 'activity', 'profile']
+    : [
+        ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
+        ...(manage ? ['employees'] : []),
+        ...(office && enabled ? ['roles'] : []),
+        ...(enabled ? ['work'] : []),
+        ...(enabled && (office || data.requests.length || data.payments.length) ? ['requests'] : []),
+        ...(review && enabled ? ['audit'] : []),
+        ...(!office ? ['profile'] : []),
+      ]
+  const tab = pages.includes(page) ? page : pages[0]
+  const [title, , View] = panels[tab]
+  const path = '/api/v1/access/' + society.slug + '/' + surface
+  useEffect(() => {
+    const read = () => {
+      setPage(location.hash.slice(1))
+      menu(false)
+      show(null)
+      problem('')
+      window.scrollTo(0, 0)
+    }
+    const escape = (e) => {
+      if (e.key === 'Escape') menu(false)
+    }
+    read()
+    window.addEventListener('hashchange', read)
+    window.addEventListener('keydown', escape)
+    try {
+      collapse(localStorage.getItem('nav-small') === 'true')
+    } catch {}
+    return () => {
+      window.removeEventListener('hashchange', read)
+      window.removeEventListener('keydown', escape)
+    }
+  }, [])
+  useEffect(() => {
+    if (notice) {
+      const t = setTimeout(() => toast(''), 3200)
+      return () => clearTimeout(t)
+    }
+  }, [notice])
+  function go(p) {
+    if (busy) return
+    menu(false)
+    show(null)
+    location.hash = p
+  }
+  function open(op, title, item = {}) {
+    if (!busy) {
+      menu(false)
+      problem('')
+      show({ op, title, item })
+    }
+  }
+  function close() {
+    if (!busy) {
+      problem('')
+      show(null)
+    }
+  }
+  async function save(op, args = {}) {
+    if (busy) return
+    wait(true)
+    problem('')
+    try {
+      if (op === 'logout') {
+        await call(path + '/logout', {})
+        location.reload()
+        return
+      }
+      const result = await call(path + '/action', { ...args, op, version: data.version })
+      if (result.signedOut) {
+        location.replace('/' + society.slug + '/' + surface)
+        return
+      }
+      if (result.login)
+        show({
+          op: 'issued',
+          title: result.secret ? 'Share credentials privately' : 'Login ID',
+          item: result,
+        })
+      else show(null)
+      try {
+        set(await call(path))
+      } catch {
+        problem('Saved. Refresh this page to see the latest records.')
+        return
+      }
+      if (!result.login) toast(op === 'email' ? 'Verification email sent' : 'Changes saved')
+    } catch (e) {
+      problem(e.message)
+    } finally {
+      wait(false)
+    }
+  }
+  const ctx = {
+    data,
+    actor,
+    tab,
+    pick,
+    property: prop,
+    open,
+    go,
+    save,
+    close,
+    busy,
+    problem,
+    path,
+    office,
+    resident,
+    owner,
+    enabled,
+    can: (permission) => can(actor, permission),
+  }
+  const role = office
+    ? actor.society
+      ? 'Society Super Admin'
+      : 'Platform Super Admin'
+    : labels[actor.kind]
+  const base = '/' + society.slug
+  return (
+    <div
+      id="shell"
+      className={'access-shell ' + (small ? 'mini ' : '') + (mobile ? 'menu' : '')}
+      style={theme(society.profile)}
+    >
+      <title>{title + ' · ' + society.profile.name}</title>
+      {mobile && <button id="shade" onClick={() => menu(false)} aria-label="Close menu" />}
+      <aside id="side">
+        <div className="navhead">
+          <a className="brand" href={office ? base : '#' + pages[0]}>
+            <Mark profile={society.profile} />
+            <span>{society.profile.name}</span>
+          </a>
+          <button className="ico mobile" onClick={() => menu(false)} aria-label="Close navigation">
+            <X />
+          </button>
+        </div>
+        <nav className="navlist">
+          {office && (
+            <>
+              <a className="side-item" href={base} title="Back to overview">
+                <ArrowLeft size={19} />
+                <span className="navlabel">Back to overview</span>
+              </a>
+              <div className="divider" />
+            </>
+          )}
+          {pages.map((id, i) => {
+            const [label, Icon] = panels[id]
+            return (
+              <div key={id}>
+                {(id === 'employees' || id === 'profile') && i > 0 && <div className="divider" />}
+                <button
+                  aria-label={label}
+                  title={label}
+                  className={'side-item ' + (id === tab ? 'current' : '')}
+                  onClick={() => go(id)}
+                >
+                  <Icon size={19} />
+                  <span className="navlabel">{label}</span>
+                </button>
+              </div>
+            )
+          })}
+        </nav>
+        <div className="navfoot">
+          <button
+            className="side-item"
+            onClick={async () => {
+              if (!office) return save('logout')
+              try {
+                const r = await fetch('/api/v1/session', {
+                  method: 'DELETE',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: '{}',
+                })
+                if (r.ok) location.replace(actor.society ? base : '/')
+                else problem('Sign out failed.')
+              } catch {
+                problem('Sign out failed.')
+              }
+            }}
+            aria-label="Sign out"
+          >
+            <LogOut size={18} />
+            <span className="navlabel">Sign out</span>
+          </button>
+        </div>
+        <button
+          className="account"
+          title={actor.login}
+          onClick={() => (office ? location.assign(base + '#settings') : go('profile'))}
+        >
+          <span className="avatar">
+            <UserRound size={19} />
+          </span>
+          <span className="navlabel">
+            <b>{actor.name}</b>
+            <small>{role}</small>
+          </span>
+        </button>
+      </aside>
+      <div className="body">
+        <header id="top">
+          <div className="bar">
+            <button
+              className="ico desktop"
+              id="toggle"
+              aria-label="Toggle sidebar"
+              onClick={() => {
+                collapse(!small)
+                try {
+                  localStorage.setItem('nav-small', String(!small))
+                } catch {}
+              }}
+            >
+              <PanelLeft size={21} />
+            </button>
+            <button className="ico mobile" onClick={() => menu(true)} aria-label="Open menu">
+              <Menu size={21} />
+            </button>
+            <b className="access-caption">
+              {office ? 'Accounts & access' : resident ? 'Resident portal' : 'Staff portal'}
+            </b>
+            <div className="spacer" />
+            {resident && prop ? (
+              <select
+                className="unit"
+                aria-label="Select property"
+                value={prop.id}
+                onChange={(e) => pick(e.target.value)}
+              >
+                {properties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.address}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <Tag>{actor.login}</Tag>
+            )}
+          </div>
+        </header>
+        <main id="main">
+          {error && !drawer && (
+            <div className="error" role="alert">
+              {error}
+            </div>
+          )}
+          {!enabled && (
+            <div className="notice">
+              Account management is off. The basic employee register remains available.
+            </div>
+          )}
+          <View ctx={ctx} key={tab + property} title={title} />
+        </main>
+      </div>
+      {drawer && (
+        <Drawer key={drawer.op} title={drawer.title} close={close} problem={error} busy={busy}>
+          <Actions {...drawer} ctx={ctx} />
+        </Drawer>
+      )}
+      {notice && (
+        <div className="toast row">
+          <Check size={18} />
+          {notice}
+        </div>
+      )}
+    </div>
+  )
+}

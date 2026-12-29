@@ -1,7 +1,7 @@
 export default {
   poweredByHeader: false,
   devIndicators: false,
-  serverExternalPackages: ['pg'],
+  serverExternalPackages: ['pg', 'nodemailer'],
   async headers() {
     return [
       {

@@ -464,6 +464,15 @@ export function Editor({ ctx, kind, value: v }) {
         )}
       </>
     )
+    if (v.approval && !v.resolved_at)
+      return (
+        <div className="stack pad">
+          {info}
+          <a className="btn dark" href={'/' + s.slug + '/accounts#work'}>
+            Review assigned approval
+          </a>
+        </div>
+      )
     return v.resolved_at ? (
       <div className="stack pad">
         {info}

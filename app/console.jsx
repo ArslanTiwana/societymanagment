@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
+  UsersRound,
   Plus,
   Search,
   Menu,
@@ -109,6 +110,12 @@ export function Login({ name, profile }) {
           <button className="btn dark" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={18} />
           </button>
+          {name && (
+            <nav className="portal-nav">
+              <a href={'/' + name + '/resident'}>Resident sign in</a>
+              <a href={'/' + name + '/staff'}>Staff sign in</a>
+            </nav>
+          )}
         </form>
       </section>
     </main>
@@ -301,6 +308,10 @@ export function Console({ initial }) {
         <nav className="navlist">
           {item('overview')}
           {root && item('societies')}
+          <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
+            <UsersRound size={19} />
+            <span className="navlabel">Accounts &amp; access</span>
+          </a>
           {item('work')}
           <div className="divider" />
           <div className="navlabel-heading">Society</div>

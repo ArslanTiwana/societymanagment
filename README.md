@@ -1,6 +1,6 @@
 # SocietyManagment
 
-Module 01 provides platform and society configuration on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 and 02 provide society configuration, household and staff accounts, and scoped permissions on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
@@ -15,7 +15,7 @@ First installation creates the platform principal, one FOECHS configuration, and
 - Module 01 handles paths, central office, branding, administrator succession, module access, selected feature flags, rule publication, the common work register and configuration history.
 - The 40-entry inventory controls access for the agreed modules. It does not implement the individual service workflows. Subsequent modules must check the current society and availability on the server, and register pending work while holding the society lock. Keep the basic configuration module available.
 - Changes to fees and document requirements are independently versioned in case snapshots. Society operations use revision checks. Replacing an administrator revokes all their sessions and preserves attribution.
-- Account and permission management for other staff and residents belongs to Module 02. The land registry and interactive master plan belong to Module 05.
+- Module 02 manages staff and resident permissions. The land registry and interactive master plan belong to Module 05.
 
 ## Versioned API
 
@@ -36,3 +36,17 @@ Send the current revision for updates. Reload on HTTP 409 and review changes bef
 ## Verification
 
 `npm test` checks isolation, module guards, replacement, rule snapshots and setup idempotence. `npm run build && npm run test:build` tests a running production build, including sign-in, session revocation and origin checks. Both use temporary local PostgreSQL-compatible databases with randomly generated credentials.
+
+## Accounts and permissions
+
+Open **Accounts & access** from the platform or society office. Each society has three independent sessions with separate cookies. The office dashboard uses `/<slug>`, residents use `/<slug>/resident`, and registered employees and administrators use `/<slug>/staff`. The API checks tenant access and permissions.
+
+For FOECHS the first upgrade adds three fictional owners, four properties, one family account, two portion tenancies, three employees, roles, activity and example charges. Each login has a random password. Use **Owners → Manage → Reset password** for an owner with credentials, or **Issue owner login** for an unissued primary owner. Confirm identity for resets. The requester sees each generated password once. Existing office passwords, settings and work items are preserved.
+
+- **Property access** records an address, shares and a primary owner. Handover actions apply an already verified sale or inheritance. The full transfer workflow and land register belong to later modules.
+- **Employees** remains available independently of payroll. Sign-in checks the effective date in Pakistan time. The next account or work register request processes due employment handovers.
+- **Roles & permissions** combines role grants, then applies account overrides. Affected users must sign in again. The society account log excludes sign-ins, password resets, reactivations and permission details.
+- **Resident requests** supports household requests, external payment references and manual verification. Submissions transfer no money. Operational dispatch, gate admission, reservation fulfillment and financial settlement belong to later modules. The sample hall booking uses an illustrative 80% refund policy.
+- Owner email delivery needs a verified sender. Configure `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and the public `APP_ORIGIN` without a trailing slash, or use the Vercel production hostname. Keep the password in sensitive server settings. Use TLS on port 465 or STARTTLS on 587. Recovery links expire after 30 minutes, contain a single-use token and require explicit confirmation. Without a sender, use office-assisted password recovery.
+
+The access API uses `/api/v1/access/<slug>/<surface>` with surface `office`, `resident` or `staff`. GET returns an authorized workspace and version. POST to `/action` with the operation name in `op` and the current version. The resident and staff endpoints provide `/login` and `/logout`. The resident surface also provides `/recovery`. Agreement PDFs are limited to 2 MB and require a scoped authenticated download.

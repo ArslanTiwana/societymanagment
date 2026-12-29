@@ -1,0 +1,153 @@
+.access-shell a,
+.access-login a {
+  text-decoration: none;
+}
+.access-shell .counter,
+.access-shell .counters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.access-shell .side-item {
+  gap: 10px;
+}
+.access-shell .metric small {
+  font-size: 0.81rem;
+}
+.access-shell .stat-number {
+  font-size: 1.82rem;
+}
+.access-shell .monogram {
+  font-size: 0.77rem;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 600;
+  width: 34px;
+  height: 34px;
+}
+.access-shell tbody td {
+  padding-block: 13px;
+}
+.access-shell tbody td b {
+  min-width: auto;
+}
+.access-shell .portal-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 0 var(--card-pad) var(--card-pad);
+}
+.portal-links a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  color: var(--accent);
+}
+.portal-links small {
+  display: block;
+}
+.portal-links a > svg:last-child {
+  margin-left: auto;
+}
+.portal-links a:hover {
+  border-color: var(--accent);
+}
+.access-shell .unit {
+  max-width: 52%;
+}
+.access-login {
+  padding-top: 28px !important;
+}
+.access-choice {
+  font-size: 0.9rem;
+}
+.secret {
+  display: block;
+  padding: 14px 16px;
+  background: var(--soft);
+  color: var(--heading);
+  border-radius: 12px;
+  font-size: 1.1rem;
+  user-select: all;
+}
+.service-list {
+  display: grid;
+  gap: 12px;
+  padding: 0 var(--card-pad) var(--card-pad);
+}
+.service-list div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+.service-list svg {
+  color: var(--success);
+}
+.access-shell .drawer-main .btn {
+  white-space: normal;
+}
+.access-shell label.choice {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.access-shell .navlabel-heading {
+  word-break: break-word;
+}
+@media (max-width: 700px) {
+  .access-shell .portal-links {
+    grid-template-columns: 1fr;
+  }
+  .access-shell .counters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .access-shell .actions {
+    display: flex;
+  }
+  .access-shell .title .actions:empty {
+    display: none;
+  }
+  .access-shell .access-caption {
+    font-size: 0.89rem;
+  }
+  .access-shell .unit {
+    max-width: 48%;
+    font-size: 0.83rem;
+  }
+  .access-shell .ap-row {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .access-shell .ap-row .grow {
+    min-width: 110px;
+  }
+  .access-shell .foot {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .access-shell .drawer-main .btn {
+    font-size: 0.85rem;
+  }
+  .access-shell .scroll tbody td {
+    padding-block: 4px;
+  }
+  .access-shell .monogram {
+    display: none;
+  }
+  .access-shell .metrics .metric {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .access-shell .bar:has(.unit) .access-caption {
+    display: none;
+  }
+  .access-shell .bar .unit {
+    max-width: calc(100% - 54px);
+    width: 100%;
+    font-size: 0.89rem;
+  }
+}

@@ -1454,3 +1454,13 @@ td:first-child {
     margin-top: 2px;
   }
 }
+.portal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+}
+.side-item {
+  text-decoration: none;
+}
