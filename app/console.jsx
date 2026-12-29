@@ -1,5 +1,5 @@
 'use client'
-import { Possession, Transfers, Certificates } from './cases/register'
+import { communityNav, available, Possession, Transfers, Certificates } from './cases/register'
 import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from './bookings/bookings'
 import { Membership } from './membership/membership'
@@ -36,16 +36,7 @@ import {
   X,
 } from 'lucide-react'
 import { theme, Mark, Field, Password, Drawer, Line, Toolbar, Empty, Tag } from './kit'
-import {
-  Overview,
-  Directory,
-  Modules,
-  Queue,
-  HistoryList,
-  Administrators,
-  Rules,
-  Settings,
-} from './sections'
+import { Overview, Directory, Modules, Queue, HistoryList, Administrators, Rules, Settings } from './sections'
 import { Editor } from './editors'
 import { modules, codes, ruleNames } from '../lib/catalog.mjs'
 
@@ -86,6 +77,7 @@ export function Login({ name, profile }) {
           '#possession',
           '#transfers',
           '#certificates',
+          ...Object.keys(communityNav).map((x) => '#' + x),
         ].includes(location.hash.split('/')[0])
       )
         location.reload()
@@ -149,6 +141,7 @@ export function Login({ name, profile }) {
   )
 }
 const nav = {
+  ...communityNav,
   possession: ['Possession', PossessionIcon, Possession],
   transfers: ['Transfers & inheritance', ArrowRightLeft, Transfers],
   certificates: ['Certificates', FileBadge, Certificates],
@@ -173,6 +166,7 @@ function SearchPanel({ ctx }) {
     ...Object.entries(nav)
       .filter(
         ([k]) =>
+          available(data.society, k) &&
           (root || k !== 'societies') &&
           (k !== 'possession' || data.society.modules['09'] === 'Enabled') &&
           (k !== 'transfers' || data.society.modules['10'] === 'Enabled') &&
@@ -216,6 +210,7 @@ export function Console({ initial }) {
   const filter = parts.join('/')
   const page =
     Object.hasOwn(nav, key) &&
+    available(society, key) &&
     (root || key !== 'societies') &&
     (key !== 'possession' || society.modules['09'] === 'Enabled') &&
     (key !== 'transfers' || society.modules['10'] === 'Enabled') &&
@@ -293,11 +288,7 @@ export function Console({ initial }) {
     const global = ['password', 'session', 'platform', 'societies'].includes(action)
     const path = global ? action : 'societies/' + society.slug + '/' + action
     const method =
-      action === 'session'
-        ? 'DELETE'
-        : ['societies', 'work', 'password'].includes(action)
-          ? 'POST'
-          : 'PATCH'
+      action === 'session' ? 'DELETE' : ['societies', 'work', 'password'].includes(action) ? 'POST' : 'PATCH'
     try {
       const result = await request(path, method, global ? input : { ...input, revision: society.revision })
       if (action === 'session' || result.signedOut) {
@@ -385,17 +376,16 @@ export function Console({ initial }) {
           {society.modules['09'] === 'Enabled' && item('possession')}
           {society.modules['10'] === 'Enabled' && item('transfers')}
           {society.modules['11'] === 'Enabled' && item('certificates')}
+          {Object.keys(communityNav)
+            .filter((k) => available(society, k))
+            .map(item)}
           {root && item('societies')}
           <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
             <UsersRound size={19} />
             <span className="navlabel">Accounts &amp; access</span>
           </a>
           {society.modules['03'] === 'Enabled' && (
-            <a
-              className="side-item"
-              title="Departments"
-              href={'/' + society.slug + '/accounts#departments'}
-            >
+            <a className="side-item" title="Departments" href={'/' + society.slug + '/accounts#departments'}>
               <Network size={19} />
               <span className="navlabel">Departments</span>
             </a>
@@ -507,12 +497,7 @@ export function Console({ initial }) {
             <SearchPanel ctx={ctx} />
           ) : drawer.kind === 'switch' ? (
             data.directory.map((s) => (
-              <Line
-                key={s.slug}
-                title={s.name}
-                sub={s.city + ' · /' + s.slug}
-                onClick={() => select(s.slug)}
-              >
+              <Line key={s.slug} title={s.name} sub={s.city + ' · /' + s.slug} onClick={() => select(s.slug)}>
                 {s.slug === society.slug && <Check size={18} />}
               </Line>
             ))

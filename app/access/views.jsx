@@ -1,3 +1,4 @@
+import { communityPaths } from '../../lib/catalog.mjs'
 import { useState } from 'react'
 import {
   Plus,
@@ -459,7 +460,7 @@ export function Home({ ctx }) {
               {services.map(([code, name]) => (
                 <div key={code}>
                   <ShieldCheck size={15} />
-                  {name}
+                  {communityPaths[code] ? <a href={'#' + communityPaths[code]}>{name}</a> : name}
                 </div>
               ))}
             </div>

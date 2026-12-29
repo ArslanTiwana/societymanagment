@@ -1,4 +1,6 @@
 'use client'
+import { Contacts } from '../community/contacts'
+import { Directory } from '../community/directory'
 import { useState, useEffect, useCallback } from 'react'
 import {
   ArrowUpRight,
@@ -19,15 +21,35 @@ import * as possession from '../possession/forms'
 import * as transfers from '../transfers/forms'
 import * as certificates from '../certificates/forms'
 
+import * as community from '../community/forms'
+import { communityPaths, modules as names } from '../../lib/catalog.mjs'
+import { HardHat, House, KeyRound, Car, Contact, DoorOpen, ShieldAlert, Phone } from 'lucide-react'
 const modules = {
+  ...Object.fromEntries(
+    Object.entries(communityPaths).map(([code, path]) => [
+      path,
+      {
+        ...community,
+        title: names[code],
+        done: { 12: 'Completed', 15: 'Active', 16: 'Active', 17: 'Inside', 18: 'Resolved' }[code],
+      },
+    ]),
+  ),
   possession: { ...possession, title: 'Possession', done: 'Handed over' },
   transfers: { ...transfers, title: 'Transfers & inheritance', done: 'Completed' },
   certificates: { ...certificates, title: 'Certificates', done: 'Valid' },
 }
+const labels = {
+  construction: ['Project', 'New project'],
+  vehicles: ['Vehicle', 'Register vehicle'],
+  workers: ['Worker', 'Register worker'],
+  visitors: ['Visit', 'Invite visitor'],
+  incidents: ['Incident', 'Report incident'],
+}
 const state = (c, v) =>
   c.revoked_at
     ? 'Revoked'
-    : c.issued && c.expires && c.expires < v.day
+    : !['Inside', 'Departed'].includes(c.status) && c.issued && c.expires && c.expires < v.day
       ? 'Expired'
       : c.status === 'Issued'
         ? 'Valid'
@@ -76,12 +98,7 @@ function DetailPanel({ ctx, item, mod, path }) {
         <div className="case-box">
           <b>Documents</b>
           {item.documents.map((d) => (
-            <a
-              key={d.id}
-              href={path + '?item=' + item.id + '&document=' + d.id}
-              download
-              className="between"
-            >
+            <a key={d.id} href={path + '?item=' + item.id + '&document=' + d.id} download className="between">
               <span>
                 {d.label}
                 <small>{d.name}</small>
@@ -95,7 +112,11 @@ function DetailPanel({ ctx, item, mod, path }) {
         <details>
           <summary>Add documents</summary>
           <div className="case-stack">
-            <Uploads labels={item.data.rules?.documents || []} value={docs} onChange={setDocs} />
+            <Uploads
+              labels={v.code === '16' ? ['Police verification'] : item.data.rules?.documents || []}
+              value={docs}
+              onChange={setDocs}
+            />
             <button
               className="btn"
               disabled={!docs.length || ctx.busy}
@@ -120,6 +141,8 @@ function DetailPanel({ ctx, item, mod, path }) {
   )
 }
 function Register({ ctx: parent, kind }) {
+  const [noun, createLabel] = labels[kind] || ['Application', 'New application']
+  const all = 'All ' + noun.toLowerCase() + 's'
   const mod = modules[kind],
     { actor, society } = parent.data
   const surface =
@@ -138,7 +161,7 @@ function Register({ ctx: parent, kind }) {
     [notice, toast] = useState('')
   const [q, search] = useState(''),
     [page, go] = useState(0),
-    [tab, pick] = useState(filter === 'pending' ? 'Open' : 'All applications'),
+    [tab, pick] = useState(filter === 'pending' ? 'Open' : all),
     [status, choose] = useState('')
   const api = useCallback(
     async (body, signal) => {
@@ -162,7 +185,7 @@ function Register({ ctx: parent, kind }) {
         if (controller.signal.aborted) return
         set(data)
         if (/^(new|file)(\/|$)/.test(filter) && data.rights.create) show('new')
-        else if (data.items.some((i) => i.id === filter)) show(filter)
+        else if (data.items?.some((i) => i.id === filter)) show(filter)
         else if (filter === 'settings' && data.rights.configure) show('settings')
         else if (filter && filter !== 'pending') fail('This application is unavailable.')
       })
@@ -196,12 +219,12 @@ function Register({ ctx: parent, kind }) {
       set(next)
       parent.refresh?.()
       const id = result.id || body.id
-      show(next.items.some((i) => i.id === id) ? id : '')
+      show(next.items?.some((i) => i.id === id) ? id : '')
       toast(
         result.intermediate
           ? 'Review recorded. The next approval is pending.'
           : body.op === 'apply'
-            ? 'Application submitted'
+            ? noun + ' submitted'
             : body.op === 'attach'
               ? 'Documents saved'
               : 'Changes saved',
@@ -215,6 +238,8 @@ function Register({ ctx: parent, kind }) {
   }
   if (!v) return error ? <div className="error">{error}</div> : <p role="status">Loading applications…</p>
   const ctx = { v, busy, save, close, fail, filter, slug }
+  if (v.code === '19') return <Contacts ctx={ctx} key={v.version} error={error} notice={notice} />
+  if (v.rows) return <Directory ctx={ctx} error={error} notice={notice} />
   const assets = new Map(
     [...v.properties, ...v.files].map((p) => [p.id, [p.reference, p.address].filter(Boolean).join(' · ')]),
   )
@@ -223,11 +248,11 @@ function Register({ ctx: parent, kind }) {
     asset: assets.get(c.property || c.file_id) || c.data.before?.address || c.title,
   }))
   const cards = [
-    ['All applications', ClipboardList, () => true],
+    [all, ClipboardList, () => true],
     ['Open', Clock3, (c) => !c.closed_at],
     [mod.done, CheckCircle2, (c) => state(c, v) === mod.done],
     [
-      kind === 'certificates' ? 'Inactive' : 'Rejected',
+      ['certificates', 'vehicles', 'workers', 'visitors'].includes(kind) ? 'Inactive' : 'Rejected',
       FileX2,
       (c) => ['Expired', 'Rejected', 'Revoked'].includes(state(c, v)),
     ],
@@ -237,7 +262,18 @@ function Register({ ctx: parent, kind }) {
     .filter(
       (c) =>
         (!status || status === state(c, v)) &&
-        [c.asset, c.applicantName, c.title, c.reference, state(c, v), c.data.transferRef]
+        [
+          c.asset,
+          c.applicantName,
+          c.title,
+          c.reference,
+          state(c, v),
+          c.data.transferRef,
+          c.data.badge,
+          c.data.bay,
+          c.data.vehicle,
+          c.data.role,
+        ]
           .join(' ')
           .toLowerCase()
           .includes(q.trim().toLowerCase()),
@@ -246,14 +282,14 @@ function Register({ ctx: parent, kind }) {
   const item = rows.find((i) => i.id === modal)
   const isNew = modal === 'new',
     settings = modal === 'settings'
-  const dialogTitle = isNew ? 'New application' : settings ? 'Settings' : 'Application details'
+  const dialogTitle = isNew ? createLabel : settings ? 'Settings' : noun + ' details'
   return (
     <div className="rg cs">
       <div className="rg-title">
         <div>
           <h1>{mod.title}</h1>
           <small>
-            {v.profile.name} · {v.resident ? 'My applications' : 'Application register'}
+            {v.profile.name} · {v.resident ? 'My ' + noun.toLowerCase() + 's' : noun + ' register'}
           </small>
         </div>
         <div className="row wrap">
@@ -266,7 +302,7 @@ function Register({ ctx: parent, kind }) {
           {v.rights.create && (
             <button className="btn dark" onClick={() => open('new')}>
               <Plus size={16} />
-              New application
+              {createLabel}
             </button>
           )}
         </div>
@@ -306,7 +342,7 @@ function Register({ ctx: parent, kind }) {
             go(0)
             search(text)
           }}
-          placeholder="Search applications"
+          placeholder={'Search ' + noun.toLowerCase() + 's'}
         >
           <select
             aria-label="Filter status"
@@ -314,7 +350,7 @@ function Register({ ctx: parent, kind }) {
             onChange={(e) => {
               go(0)
               choose(e.target.value)
-              pick('All applications')
+              pick(all)
             }}
           >
             <option value="">All statuses</option>
@@ -360,7 +396,7 @@ function Register({ ctx: parent, kind }) {
           )}
         </Toolbar>
         {filtered.length ? (
-          <Table headers={['Reference', 'Application', 'Applicant', 'Status', '']}>
+          <Table headers={['Reference', noun, 'Applicant', 'Status', '']}>
             {filtered.slice(at * pageSize, (at + 1) * pageSize).map((c) => (
               <tr key={c.id}>
                 <td>
@@ -373,7 +409,7 @@ function Register({ ctx: parent, kind }) {
                   <small>{date(c.created_at)}</small>
                 </td>
                 <td>
-                  <strong>{c.title.split(' · ')[0]}</strong>
+                  <strong>{kind === 'incidents' ? c.title : c.title.split(' · ')[0]}</strong>
                   <small>{c.asset}</small>
                 </td>
                 <td>{c.applicantName || '—'}</td>
@@ -391,7 +427,7 @@ function Register({ ctx: parent, kind }) {
             ))}
           </Table>
         ) : (
-          <Empty>{rows.length ? 'No matching applications.' : 'No applications yet.'}</Empty>
+          <Empty>{rows.length ? 'No matching records.' : 'No ' + noun.toLowerCase() + 's yet.'}</Empty>
         )}
         <Pager size={filtered.length} page={at} set={go} />
       </Panel>
@@ -420,3 +456,27 @@ const register =
 export const Possession = register('possession')
 export const Transfers = register('transfers')
 export const Certificates = register('certificates')
+
+const icons = [HardHat, House, KeyRound, Car, Contact, DoorOpen, ShieldAlert, Phone]
+export const communityNav = Object.fromEntries(
+  Object.entries(communityPaths).map(([code, path], i) => [
+    path,
+    [
+      [
+        'Construction',
+        'Residents',
+        'Occupancy',
+        'Vehicles & parking',
+        'Workers',
+        'Visitors & gates',
+        'Security incidents',
+        'Emergency contacts',
+      ][i],
+      icons[i],
+      register(path),
+      code,
+    ],
+  ]),
+)
+export const available = (society, path) =>
+  !Object.hasOwn(communityNav, path) || society.modules[communityNav[path][3]] === 'Enabled'

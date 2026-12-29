@@ -177,7 +177,9 @@ export function SignIn({ surface, slug, profile }) {
     </main>
   )
 }
+import { communityNav, available } from '../cases/register'
 const panels = {
+  ...communityNav,
   possession: ['Possession', PossessionIcon, Possession],
   transfers: ['Transfers & inheritance', ArrowRightLeft, Transfers],
   certificates: ['Certificates', FileBadge, Certificates],
@@ -219,13 +221,19 @@ export function Access({ initial, surface }) {
     owner = actor.kind === 'owner'
   const prop = properties.find((p) => p.id === property) || properties[0]
   const enabled = society.modules['02'] === 'Enabled'
+  const extraPages = Object.keys(communityNav).filter(
+    (k) =>
+      available(society, k) &&
+      (resident ? owner || k !== 'construction' : !office && can(actor, communityNav[k][3] + ':View')),
+  )
   const pages = resident
     ? [
         'home',
         ...(owner && society.modules['09'] === 'Enabled' ? ['possession'] : []),
         ...(owner && society.modules['10'] === 'Enabled' ? ['transfers'] : []),
         ...(society.modules['11'] === 'Enabled' ? ['certificates'] : []),
-        ...(owner ? ['family', 'rentals'] : []),
+        ...(owner ? ['family', 'rentals'].filter((_, i) => society.modules[13 + i] === 'Enabled') : []),
+        ...extraPages,
         'activity',
         'profile',
       ]
@@ -239,9 +247,8 @@ export function Access({ initial, surface }) {
         ...(!office && society.modules['08'] === 'Enabled' && can(actor, '08:View') ? ['bookings'] : []),
         ...(!office && society.modules['09'] === 'Enabled' && can(actor, '09:View') ? ['possession'] : []),
         ...(!office && society.modules['10'] === 'Enabled' && can(actor, '10:View') ? ['transfers'] : []),
-        ...(!office && society.modules['11'] === 'Enabled' && can(actor, '11:View')
-          ? ['certificates']
-          : []),
+        ...(!office && society.modules['11'] === 'Enabled' && can(actor, '11:View') ? ['certificates'] : []),
+        ...extraPages,
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),
@@ -274,9 +281,16 @@ export function Access({ initial, surface }) {
       } else if (
         id &&
         !resident &&
-        !['land', 'registry', 'membership', 'bookings', 'possession', 'transfers', 'certificates'].includes(
-          tab,
-        )
+        ![
+          'land',
+          'registry',
+          'membership',
+          'bookings',
+          'possession',
+          'transfers',
+          'certificates',
+          ...Object.keys(communityNav),
+        ].includes(tab)
       ) {
         const source =
           tab === 'work'
@@ -414,11 +428,7 @@ export function Access({ initial, surface }) {
     enabled,
     can: (permission) => can(actor, permission),
   }
-  const role = office
-    ? actor.society
-      ? 'Society Super Admin'
-      : 'Platform Super Admin'
-    : labels[actor.kind]
+  const role = office ? (actor.society ? 'Society Super Admin' : 'Platform Super Admin') : labels[actor.kind]
   const base = '/' + society.slug
   return (
     <div
@@ -579,6 +589,7 @@ export function Access({ initial, surface }) {
                 'possession',
                 'transfers',
                 'certificates',
+                ...Object.keys(communityNav),
               ].includes(tab)
                 ? filter
                 : '')

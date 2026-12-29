@@ -193,14 +193,9 @@ export function Dashboard({ ctx: parent }) {
   const href = (key) =>
     key.startsWith('membership/') ||
     key.startsWith('bookings/') ||
-    /^(possession|transfers|certificates)\//.test(key)
+    /^(possession|transfers|certificates|construction|vehicles|workers|visitors|incidents)\//.test(key)
       ? '#' + key
-      : '/' +
-        society.slug +
-        '/' +
-        (staff ? 'staff?open=' + encodeURIComponent(key) : 'accounts') +
-        '#' +
-        key
+      : '/' + society.slug + '/' + (staff ? 'staff?open=' + encodeURIComponent(key) : 'accounts') + '#' + key
   const save = async (body) => {
     if (busy) return
     wait(true)
@@ -315,8 +310,8 @@ export function Dashboard({ ctx: parent }) {
       </div>
       {params.block && (
         <p className="dash-hint">
-          Block {params.block} applies to property, collection and case records. Infrastructure, accounts
-          and financial statements cover the whole society.
+          Block {params.block} applies to property, collection and case records. Infrastructure, accounts and
+          financial statements cover the whole society.
         </p>
       )}
       {view.critical.map((r) => (
@@ -362,13 +357,7 @@ export function Dashboard({ ctx: parent }) {
         </div>
       )}
       {modal && (
-        <Drawer
-          key={modal.type + stack.length}
-          title={modal.title}
-          busy={busy}
-          problem={error}
-          close={close}
-        >
+        <Drawer key={modal.type + stack.length} title={modal.title} busy={busy} problem={error} close={close}>
           {stack.length > 1 && (
             <button
               className="bare dash-back"

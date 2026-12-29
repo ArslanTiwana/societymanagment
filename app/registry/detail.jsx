@@ -74,10 +74,7 @@ export function BuildingDetail({ ctx, p }) {
       </div>
       <div className="row wrap">
         {ctx.v.rights.create && (
-          <button
-            className="btn dark"
-            onClick={() => ctx.open('New unit', { building: p.id, kind: 'Flat' })}
-          >
+          <button className="btn dark" onClick={() => ctx.open('New unit', { building: p.id, kind: 'Flat' })}>
             <Plus size={15} />
             Add unit
           </button>
@@ -165,7 +162,16 @@ export function Detail({ ctx, p }) {
                 icon={FileText}
                 title={i.reference}
                 sub={
-                  { '09': 'Possession', 10: 'Transfer', 11: 'Certificate' }[i.module] +
+                  {
+                    '09': 'Possession',
+                    10: 'Transfer',
+                    11: 'Certificate',
+                    12: 'Construction',
+                    15: 'Vehicle',
+                    16: 'Worker',
+                    17: 'Visitor',
+                    18: 'Incident',
+                  }[i.module] +
                   ' · ' +
                   (i.status === 'Issued' && i.expires && i.expires.slice(0, 10) < v.day
                     ? 'Expired'

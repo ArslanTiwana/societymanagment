@@ -311,9 +311,7 @@ function Permissions({ ctx, op, item, form }) {
               ))}
             </select>
           </label>
-          <div className={role ? 'duo' : 'stack tight'}>
-            {actions.map((a) => control(code + ':' + a, a))}
-          </div>
+          <div className={role ? 'duo' : 'stack tight'}>{actions.map((a) => control(code + ':' + a, a))}</div>
           <small>
             Choose another module to edit more actions before saving. Only enabled modules grant access.
           </small>
@@ -412,9 +410,7 @@ function Person({ ctx, item: p }) {
             <Button onClick={() => open('issueOwner', 'Issue owner login', p)}>Issue owner login</Button>
           )}
           {work && office && enabled && p.issued && (
-            <Button onClick={() => open('privileges', 'Roles and overrides', p)}>
-              Roles and overrides
-            </Button>
+            <Button onClick={() => open('privileges', 'Roles and overrides', p)}>Roles and overrides</Button>
           )}
           {allowed && p.issued && p.status !== 'inactive' && (
             <>
@@ -495,9 +491,7 @@ function FamilyForm({ ctx, op, item, form }) {
         ))}
       </div>
       {op === 'family' && (
-        <small>
-          Access starts immediately, including financial information for the selected properties.
-        </small>
+        <small>Access starts immediately, including financial information for the selected properties.</small>
       )}
       {removed.length > 0 && (
         <>
@@ -591,14 +585,11 @@ function RenterForm({ ctx, form }) {
 }
 function NewRecord({ ctx, form }) {
   const { data, property } = ctx
-  const closed = data.links.some(
-    (l) => l.person === ctx.actor.id && l.property === property.id && l.state === 'vacated',
-  )
   const choices = Object.keys(serviceModules).filter(
     (k) =>
       k !== 'Bill' &&
       data.society.modules[serviceModules[k]] === 'Enabled' &&
-      (!closed || !entryKinds.includes(k)) &&
+      !entryKinds.includes(k) &&
       (k !== 'Booking' || data.society.features['39'].reservations),
   )
   const [kind, pick] = useState(choices[0])
@@ -753,9 +744,7 @@ export function Actions({ ctx, op, item: p }) {
             <>
               <Button onClick={() => open('reset', 'Reset password', p)}>Reset password</Button>
               {p.kind === 'family' ? (
-                <Button onClick={() => open('assign', 'Manage property access', p)}>
-                  Manage properties
-                </Button>
+                <Button onClick={() => open('assign', 'Manage property access', p)}>Manage properties</Button>
               ) : (
                 <Button danger onClick={() => open('terminate', 'End tenancy', p)}>
                   End tenancy
@@ -832,9 +821,7 @@ export function Actions({ ctx, op, item: p }) {
     return (
       <Form {...form} label="Close request" onSave={() => save(op, { id: p.id })}>
         {info}
-        <p>
-          Closing the request records the office review. It does not issue a gate pass or a reservation.
-        </p>
+        <p>Closing the request records the office review. It does not issue a gate pass or a reservation.</p>
         <label className="choice">
           <input type="checkbox" required />I have handled this request.
         </label>

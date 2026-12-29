@@ -143,3 +143,20 @@ Use `#possession`, `#transfers` and `#certificates` in the signed-in society con
 The authenticated API uses GET and POST at `/api/v1/{possession|transfers|certificates}/<society>/<office|staff|resident>`. Include the current version in each write. Use `?pdf=<case-id>` for issued documents or `?item=<case-id>&document=<document-id>` for supporting evidence. Scope and permission checks apply to downloads.
 
 FOECHS sample fees, measurement rates and validity periods are illustrative. Check each module’s settings before actual use. Staff record payments and refunds settled outside the system. The dashboard includes those transactions in collections.
+
+## FOECHS community services (12–19)
+
+Sign in at the platform, office, staff or resident portal. Each page checks the society's module switch. Staff need View and the corresponding action permission. Applications use the existing work register, approval routing, document storage and version checks.
+
+| Module | Route | Workflow |
+|---|---|---|
+| 12 | #construction | Owners or the office submit plans. Approve a permit, inspect, stop work, reinspect and record completion. |
+| 13 | #residents | Check owner and family links. Verify current residency. Owners manage accounts under Family. |
+| 14 | #occupancy | Review portions, lease dates and expired terms. Renew active leases. Owners add or end tenancies under Renters. |
+| 15 | #vehicles | Register a plate and optional unique parking bay. Approve, reject or revoke access. |
+| 16 | #workers | Record a worker ID, shift and expiry. When police verification is enabled, approval requires evidence and reviewer confirmation. |
+| 17 | #visitors | Approve dated invitations and record entry and exit by gate. The optional QR opens an authenticated staff record. It does not admit visitors automatically. |
+| 18 | #incidents | Report, prioritize, assign a response team, log progress and resolve. Office reports stay internal. This queue does not dispatch emergency services. |
+| 19 | #emergency | Create a draft, verify the number with the provider and publish. Residents see only published contacts. Editing returns an entry to draft. |
+
+The FOECHS installer adds closed training examples only on an existing fictional property. Existing household and rental fixtures supply 13 and 14. No live pass or emergency contact is seeded. Before use, publish locally verified contacts and assign staff permissions. Run node --test tests/community.test.mjs against the disposable test database.
