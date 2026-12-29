@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.vercel/
+.hallmark/
+*.log
+*.pem
+*.key
+*.dump
+*.sql.gz
+coverage/
+playwright-report/
+test-results/
