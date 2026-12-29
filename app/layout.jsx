@@ -1,0 +1,12 @@
+import '@fontsource-variable/dm-sans'
+import './tokens.css'
+import './ui.css'
+export const dynamic = 'force-dynamic'
+export const metadata = { robots: { index: false, follow: false } }
+export default function Layout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}
