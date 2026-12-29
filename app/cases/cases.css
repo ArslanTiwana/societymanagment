@@ -1,0 +1,204 @@
+.case-stack,
+.case-box,
+.cs-facts,
+.case-pair,
+.cs-detail,
+.cs .rg-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.case-stack,
+.case-box,
+.cs-facts,
+.case-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+.case-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.case-box,
+.cs-facts {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  gap: 12px;
+  margin: 0;
+}
+.cs-facts {
+  background: var(--soft);
+  border: none;
+}
+.cs-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+  align-items: baseline;
+  font-size: 0.87rem;
+}
+.cs-facts dt {
+  color: var(--muted);
+}
+.cs-facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.cs-note {
+  background: var(--focus);
+  padding: 13px 16px;
+  color: var(--ink);
+  border-radius: 13px;
+  font-size: 0.89rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cs-banner {
+  margin: 16px 20px 0;
+  color: var(--success);
+  background: var(--mint);
+}
+.cs-check {
+  width: min(460px, 100%);
+  text-align: left;
+}
+.cs-check :is(p, h1, h2),
+.cs-detail :is(h2, h3, p) {
+  margin: 0;
+}
+.cs-detail small,
+.case-box small,
+.cs .rg-table td small {
+  display: block;
+  margin-top: 3px;
+}
+.cs-detail summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.91rem;
+  padding: 6px 0;
+}
+.cs-detail details[open] > summary {
+  margin-bottom: 12px;
+}
+.cs-history > div {
+  border-left: 2px solid var(--peach);
+  padding-left: 14px;
+  font-size: 0.9rem;
+}
+.cs-history {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.cs-detail .case-box form,
+.drawer-main form.case-box,
+.cs-detail form {
+  min-height: 0;
+}
+.cs-detail form fieldset {
+  padding: 0;
+}
+.cs-detail .foot {
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.cs-add {
+  position: relative;
+  overflow: hidden;
+}
+.cs-add input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.cs-add:focus-within {
+  outline: 2px solid var(--accent);
+}
+.cs-upload .between span,
+.case-box .between span {
+  min-width: 0;
+}
+.cs-detail a.btn {
+  text-decoration: none;
+}
+.cs .rg-table td:nth-child(2) {
+  max-width: 350px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cs .rg-table td:first-child small {
+  padding-left: 42px;
+}
+.cs .toolbar select {
+  width: auto;
+  max-width: 100%;
+}
+.cs-detail .btn,
+.case-stack .btn,
+.cs-detail .bare {
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+  text-align: center;
+}
+.cs-detail .between {
+  gap: 10px;
+}
+.case-stack input,
+.case-stack select,
+.case-stack textarea {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 690px) {
+  .cs .rg-table td:first-child small {
+    padding-left: 0;
+  }
+  .cs .rg-table td:nth-child(2) {
+    max-width: none;
+  }
+  .cs .toolbar select {
+    flex: 1;
+    min-width: 0;
+  }
+  .cs .rg-title .row {
+    width: 100%;
+  }
+  .cs .rg-title .btn {
+    flex: 1;
+    padding: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .case-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-box,
+  .cs-facts {
+    padding: 12px;
+  }
+  .cs .rg-title .btn {
+    font-size: 0.82rem;
+    white-space: normal;
+  }
+  .cs .rg-label .rg-symbol {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  .cs .rg-table .scroll td:first-child .rg-label {
+    justify-self: end;
+    justify-content: flex-end;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .cs .rg-table .scroll td .rg-state {
+    justify-self: end;
+  }
+}

@@ -30,6 +30,12 @@ test('Bookings, file transfer, payment attribution and external allotment across
     profile: { name: 'Orchard', city: 'Rawalpindi', address: 'Office' },
     ...officer,
   })
+  // Standalone booking register. Transfers with an NDC are exercised in transfers.test.mjs.
+  await mutate(db, root, 'societies/' + slug + '/modules', {
+    code: '10',
+    state: 'Disabled',
+    revision: (await workspace(db, root, slug)).society.revision,
+  })
   const local = await signIn(db, { society: slug, ...officer })
   function client(service) {
     const get = (query = {}, body = null) => service(db, slug, 'office', local, query, body)

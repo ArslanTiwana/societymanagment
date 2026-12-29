@@ -233,7 +233,7 @@ function Property({ ctx, p, form }) {
       />
       <Check
         label="Awaiting possession"
-        disabled={!p.edit || !a.possession}
+        disabled={!p.edit || !a.possession || f.managed}
         checked={awaiting}
         onChange={(e) => possession(e.target.checked)}
       />

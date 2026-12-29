@@ -1,4 +1,6 @@
 'use client'
+import { Possession, Transfers, Certificates } from './cases/register'
+import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from './bookings/bookings'
 import { Membership } from './membership/membership'
 import { ContactRound } from 'lucide-react'
@@ -75,9 +77,16 @@ export function Login({ name, profile }) {
       })
       const target = name ? '/' + name : '/'
       if (
-        ['#land', '#registry', '#dashboard', '#membership', '#bookings'].includes(
-          location.hash.split('/')[0],
-        )
+        [
+          '#land',
+          '#registry',
+          '#dashboard',
+          '#membership',
+          '#bookings',
+          '#possession',
+          '#transfers',
+          '#certificates',
+        ].includes(location.hash.split('/')[0])
       )
         location.reload()
       else location.replace(target)
@@ -140,6 +149,9 @@ export function Login({ name, profile }) {
   )
 }
 const nav = {
+  possession: ['Possession', PossessionIcon, Possession],
+  transfers: ['Transfers & inheritance', ArrowRightLeft, Transfers],
+  certificates: ['Certificates', FileBadge, Certificates],
   bookings: ['Booking & allotment', Files, Bookings],
   membership: ['Membership & ownership', ContactRound, Membership],
   registry: ['Property registry', RegistryIcon, Registry],
@@ -162,6 +174,9 @@ function SearchPanel({ ctx }) {
       .filter(
         ([k]) =>
           (root || k !== 'societies') &&
+          (k !== 'possession' || data.society.modules['09'] === 'Enabled') &&
+          (k !== 'transfers' || data.society.modules['10'] === 'Enabled') &&
+          (k !== 'certificates' || data.society.modules['11'] === 'Enabled') &&
           (k !== 'bookings' || data.society.modules['08'] === 'Enabled') &&
           (k !== 'membership' || data.society.modules['07'] === 'Enabled') &&
           (k !== 'registry' || data.society.modules['06'] === 'Enabled') &&
@@ -197,10 +212,14 @@ export function Console({ initial }) {
     [notice, setNotice] = useState('')
   const { actor, society, platform, work } = data,
     root = !actor.society
-  const [key, filter = ''] = route.split('/')
+  const [key, ...parts] = route.split('/')
+  const filter = parts.join('/')
   const page =
     Object.hasOwn(nav, key) &&
     (root || key !== 'societies') &&
+    (key !== 'possession' || society.modules['09'] === 'Enabled') &&
+    (key !== 'transfers' || society.modules['10'] === 'Enabled') &&
+    (key !== 'certificates' || society.modules['11'] === 'Enabled') &&
     (key !== 'bookings' || society.modules['08'] === 'Enabled') &&
     (key !== 'membership' || society.modules['07'] === 'Enabled') &&
     (key !== 'registry' || society.modules['06'] === 'Enabled') &&
@@ -319,7 +338,9 @@ export function Console({ initial }) {
         onClick={() => go(id)}
       >
         <Icon size={19} />
-        <span className="navlabel">{id === 'membership' ? 'Membership' : label}</span>
+        <span className="navlabel">
+          {id === 'membership' ? 'Membership' : id === 'transfers' ? 'Transfers' : label}
+        </span>
         {id === 'work' && pending.length > 0 && <Tag>{pending.length}</Tag>}
       </button>
     )
@@ -361,6 +382,9 @@ export function Console({ initial }) {
           {society.modules['06'] === 'Enabled' && item('registry')}
           {society.modules['07'] === 'Enabled' && item('membership')}
           {society.modules['08'] === 'Enabled' && item('bookings')}
+          {society.modules['09'] === 'Enabled' && item('possession')}
+          {society.modules['10'] === 'Enabled' && item('transfers')}
+          {society.modules['11'] === 'Enabled' && item('certificates')}
           {root && item('societies')}
           <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
             <UsersRound size={19} />

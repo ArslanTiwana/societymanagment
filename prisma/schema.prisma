@@ -90,6 +90,7 @@ model access_people {
   memberships                                                     memberships[]
   resident_records_resident_records_society_payerToaccess_people  resident_records[]  @relation("resident_records_society_payerToaccess_people")
   resident_records_resident_records_society_personToaccess_people resident_records[]  @relation("resident_records_society_personToaccess_people")
+  service_cases                                                   service_cases[]
   work_items_work_items_assigned_toToaccess_people                work_items[]        @relation("work_items_assigned_toToaccess_people")
   work_items_work_items_resolved_staffToaccess_people             work_items[]        @relation("work_items_resolved_staffToaccess_people")
 
@@ -123,6 +124,7 @@ model access_properties {
   land_links         land_links[]
   ownership_nominees ownership_nominees[]
   resident_records   resident_records[]
+  service_cases      service_cases[]
 
   @@unique([society, id])
 }
@@ -252,6 +254,7 @@ model booking_files {
   booking_plans      booking_plans       @relation(fields: [society, plan_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
   booking_holders    booking_holders[]
   booking_payments   booking_payments[]
+  service_cases      service_cases[]
   work_items         work_items?
 
   @@unique([society, id])
@@ -693,6 +696,8 @@ model societies {
   organizations           organizations?
   registry_buildings      registry_buildings[]
   registry_events         registry_events[]
+  service_cases           service_cases[]
+  service_settings        service_settings[]
   work_items              work_items[]
 }
 
@@ -728,8 +733,10 @@ model work_items {
   block                                                  String?
   membership_id                                          String?             @db.Uuid
   booking_id                                             String?             @db.Uuid
+  case_id                                                String?             @db.Uuid
   dashboard_notices                                      dashboard_notices[]
   work_handover                                          work_handover[]
+  service_cases                                          service_cases?      @relation(fields: [society, case_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction, map: "application_case")
   booking_files                                          booking_files?      @relation(fields: [society, booking_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction, map: "booking_case")
   memberships                                            memberships?        @relation(fields: [society, membership_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction, map: "membership_case")
   access_people_work_items_assigned_toToaccess_people    access_people?      @relation("work_items_assigned_toToaccess_people", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -740,6 +747,66 @@ model work_items {
 
   @@unique([society, booking_id], map: "booking_work", where: raw("((booking_id IS NOT NULL) AND (resolved_at IS NULL))"))
   @@unique([society, membership_id], map: "membership_work", where: raw("((membership_id IS NOT NULL) AND (resolved_at IS NULL))"))
+  @@unique([society, case_id], map: "case_work", where: raw("((case_id IS NOT NULL) AND (resolved_at IS NULL))"))
   @@index([society, department_id, unit_id], map: "active_department_queue", where: raw("(resolved_at IS NULL)"))
   @@index([society, module], map: "active_queue", where: raw("(resolved_at IS NULL)"))
+}
+
+model case_documents {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society       String
+  case_id       String        @db.Uuid
+  name          String
+  label         String
+  mime          String
+  content       Bytes
+  at            DateTime      @default(now()) @db.Timestamptz(6)
+  actor         String
+  service_cases service_cases @relation(fields: [society, case_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, case_id], map: "case_contents")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model service_cases {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society           String
+  module            String
+  reference         String
+  title             String
+  property          String?            @db.Uuid
+  file_id           String?            @db.Uuid
+  applicant         String             @db.Uuid
+  status            String
+  data              Json               @default("{}")
+  history           Json               @default("[]")
+  created_at        DateTime           @default(now()) @db.Timestamptz(6)
+  closed_at         DateTime?          @db.Timestamptz(6)
+  issued            DateTime?          @db.Date
+  expires           DateTime?          @db.Date
+  revoked_at        DateTime?          @db.Timestamptz(6)
+  token             String?            @unique
+  letter            Json?
+  case_documents    case_documents[]
+  access_people     access_people      @relation(fields: [society, applicant], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  booking_files     booking_files?     @relation(fields: [society, file_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  societies         societies          @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  access_properties access_properties? @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  work_items        work_items?
+
+  @@unique([society, id])
+  @@unique([society, reference])
+  @@index([society, file_id], map: "case_files")
+  @@index([society, module, created_at(sort: Desc)], map: "case_register")
+  @@index([society, property], map: "case_titles")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model service_settings {
+  society   String
+  module    String
+  config    Json      @default("{}")
+  societies societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([society, module])
 }

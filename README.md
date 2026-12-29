@@ -1,6 +1,6 @@
 # SocietyManagment
 
-Modules 01 through 08 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards, interactive land plans, the property registry, membership, booking files and plot allotments on Next.js, Prisma and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 through 11 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards, interactive land plans, the property registry, membership, booking files, plot allotments, possession, transfers, inheritance and certificates on Next.js, Prisma and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
@@ -131,3 +131,15 @@ Open **Booking & allotment** or visit `/#bookings` after signing in. FOECHS incl
 5. Viewing requires Module 08. Booking and transfers also require membership access. Recording a payment requires booking edit and collections view and create permissions. Allotments require booking approval and property view and create permissions. Authorized dashboard viewers can open receipts from verified collections. File payments remain separate from property bill recovery and earned income. The portal records external payments and does not move money.
 
 The API is `/api/v1/bookings/<slug>/<office|staff>`. GET retrieves the register or one ledger with `?item=<id>`. POST requires the current version and one of `plan`, `archive`, `book`, `approve`, `reject`, `schedule`, `transfer`, `pay`, `allot`, `preview` or `import`.
+
+## Possession, transfers and certificates (09–11)
+
+Use `#possession`, `#transfers` and `#certificates` in the signed-in society console. The property register links to existing applications and actions. An unallotted file can start a transfer from Bookings. Case decisions are made in the relevant module, including when opened from a departmental queue. A settings update can apply to future applications only or to eligible open cases when explicitly selected.
+
+- Possession checks the configured balances, supporting documents and fees. Record a demarcation appointment, enter the measured area and approve any adjustment before final handover. A handover generates a printable letter.
+- Transfers cover sales, gifts, partial shares, inheritance and unallotted files. Check documents, obtain the linked NDC when required, record fees and complete the appointment and approvals. Registration updates the title and preserves the ownership history. For inheritance, record the death first and use the shares from the verified succession documents.
+- Certificates include NDC, NOC, residence, ownership, possession and configurable types. The PDF links to `/<society>/certificates/<token>` to check the live status without revealing the applicant or property details. Use the canonical HTTPS origin for APP_ORIGIN. A QR code checks the reference and its status. It is not a digital signature on the PDF.
+
+The authenticated API uses GET and POST at `/api/v1/{possession|transfers|certificates}/<society>/<office|staff|resident>`. Include the current version in each write. Use `?pdf=<case-id>` for issued documents or `?item=<case-id>&document=<document-id>` for supporting evidence. Scope and permission checks apply to downloads.
+
+FOECHS sample fees, measurement rates and validity periods are illustrative. Check each module’s settings before actual use. Staff record payments and refunds settled outside the system. The dashboard includes those transactions in collections.

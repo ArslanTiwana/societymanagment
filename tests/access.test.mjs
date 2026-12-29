@@ -22,6 +22,11 @@ test('Account lifecycle and property isolation', async (t) => {
     return { get, run, token }
   }
   const office = use('office', root)
+  // This legacy fixture exercises title transitions in a society without the formal transfer module.
+  await db.prisma.societies.update({
+    where: { slug },
+    data: { modules: { ...(await office.get()).society.modules, 10: 'Disabled' } },
+  })
   const start = await office.get()
   assert.equal(start.members.length, 14)
   assert.equal(start.employees.length, 3)

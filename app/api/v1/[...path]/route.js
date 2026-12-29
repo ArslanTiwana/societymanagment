@@ -1,3 +1,6 @@
+import { cases } from '../../../../lib/cases/service.mjs'
+import { casePaths } from '../../../../lib/catalog.mjs'
+import { letterPDF } from '../../../../lib/cases/letter.mjs'
 import { bookings } from '../../../../lib/bookings/service.mjs'
 import { membership } from '../../../../lib/membership/service.mjs'
 import { registry } from '../../../../lib/registry/service.mjs'
@@ -20,6 +23,47 @@ async function route(req, ctx) {
     if (path.startsWith('access/')) return await accessApi(req, path.split('/'), jar)
     const token = jar.get(sessionCookie)?.value
     const db = database()
+    const [moduleName, group, surface, ...extra] = path.split('/')
+    const code = Object.keys(casePaths).find((k) => casePaths[k] === moduleName)
+    if (code) {
+      if (
+        extra.length ||
+        !['GET', 'POST'].includes(req.method) ||
+        !['staff', 'office', 'resident'].includes(surface)
+      )
+        return json({ error: 'Unknown operation.' }, 404)
+      const auth = surface === 'office' ? token : jar.get('access_' + surface)?.value
+      if (!auth) return json({ error: 'Sign in to continue.' }, 401)
+      const q = req.method === 'GET' ? Object.fromEntries(new URL(req.url).searchParams) : {}
+      const result = await cases(
+        db,
+        slug(group),
+        surface,
+        auth,
+        code,
+        q,
+        req.method === 'POST' ? await body(req, 3950000) : null,
+      )
+      if (q.document || q.pdf) {
+        const origin =
+          process.env.APP_ORIGIN ||
+          (process.env.VERCEL_PROJECT_PRODUCTION_URL
+            ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
+            : new URL(req.url).origin)
+        const filename = q.document
+          ? result.name.replace(/[^a-zA-Z0-9._ -]/g, '_')
+          : result.item.reference + '.pdf'
+        return new Response(q.document ? result.content : await letterPDF(result, origin), {
+          headers: {
+            'Content-Type': q.document ? result.mime : 'application/pdf',
+            'Content-Disposition': 'attachment; filename="' + filename + '"',
+            'Cache-Control': 'private, no-store',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        })
+      }
+      return json(result)
+    }
     if (path.startsWith('registry/') || path.startsWith('membership/') || path.startsWith('bookings/')) {
       const [resource, name, surface, ...extra] = path.split('/')
       const service = { registry, membership, bookings }[resource]

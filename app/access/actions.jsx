@@ -22,7 +22,7 @@ function Button({ onClick, children, danger }) {
     </button>
   )
 }
-function Credentials({ item, close }) {
+function Credentials({ item, close, busy }) {
   const [copied, set] = useState(false)
   const { login, secret } = item
   return (
@@ -53,7 +53,7 @@ function Credentials({ item, close }) {
           </Button>
         </>
       )}
-      <button className="btn dark" onClick={close}>
+      <button className="btn dark" onClick={close} disabled={busy}>
         Done
       </button>
     </div>
@@ -672,7 +672,7 @@ export function Actions({ ctx, op, item: p }) {
     </label>
   )
   if (op.startsWith('org')) return <OrgAction ctx={ctx} op={op} item={p} />
-  if (op === 'issued') return <Credentials item={p} close={close} />
+  if (op === 'issued') return <Credentials item={p} close={close} busy={busy} />
   if (op === 'switch')
     return data.properties.map((r) => (
       <Line
@@ -697,13 +697,29 @@ export function Actions({ ctx, op, item: p }) {
             sub={(id === p.holder ? 'Primary' : 'Co-owner') + ' · ' + n / 100 + '%'}
           />
         ))}
-        {can('02:Edit') && data.society.modules['07'] === 'Enabled' && can('07:View') && can('07:Edit') && (
-          <Button
-            onClick={() => open('transfer', p.inheritance ? 'Complete inheritance' : 'Change ownership', p)}
-          >
-            {p.inheritance ? 'Complete inheritance' : 'Change ownership'}
-          </Button>
-        )}
+        {can('02:Edit') &&
+          data.society.modules['07'] === 'Enabled' &&
+          can('07:View') &&
+          can('07:Edit') &&
+          (data.society.modules['10'] === 'Enabled'
+            ? can('10:View') &&
+              can('10:Create') && (
+                <a
+                  className="btn"
+                  href={(data.actor.super ? '/' + data.society.slug : '') + '#transfers/new/' + p.id}
+                >
+                  Start transfer
+                </a>
+              )
+            : data.society.modules['10'] === 'Disabled' && (
+                <Button
+                  onClick={() =>
+                    open('transfer', p.inheritance ? 'Complete inheritance' : 'Change ownership', p)
+                  }
+                >
+                  {p.inheritance ? 'Complete inheritance' : 'Change ownership'}
+                </Button>
+              ))}
         {data.links
           .filter((l) => l.property === p.id && l.state !== 'ended')
           .map((l) => {

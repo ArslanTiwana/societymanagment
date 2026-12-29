@@ -12,6 +12,7 @@ import {
   House,
   ReceiptText,
 } from 'lucide-react'
+import { casePaths } from '../../lib/catalog.mjs'
 import { Line, Empty, Tag, Panel } from '../kit'
 import { amount, shortDate } from '../../lib/registry/options.mjs'
 
@@ -155,6 +156,47 @@ export function Detail({ ctx, p }) {
           <ChevronRight size={15} />
         </a>
       )}
+      {data?.applications &&
+        (data.applications.length > 0 || (active && (r.possession || r.transferCase))) && (
+          <Panel title="Applications">
+            {data.applications.map((i) => (
+              <Line
+                key={i.id}
+                icon={FileText}
+                title={i.reference}
+                sub={
+                  { '09': 'Possession', 10: 'Transfer', 11: 'Certificate' }[i.module] +
+                  ' · ' +
+                  (i.status === 'Issued' && i.expires && i.expires.slice(0, 10) < v.day
+                    ? 'Expired'
+                    : i.status)
+                }
+                onClick={() => {
+                  location.hash = casePaths[i.module] + '/' + i.id
+                }}
+              />
+            ))}
+            {active && (
+              <div className="row wrap pad">
+                {r.possession &&
+                  !p.inheritance &&
+                  !['Road', 'Park', 'Public space'].includes(p.type) &&
+                  !data.applications.some((i) => i.module === '09' && (!i.closed_at || i.issued)) && (
+                    <a className="btn small" href={'#possession/new/' + p.id}>
+                      <Plus size={14} />
+                      Start possession
+                    </a>
+                  )}
+                {r.transferCase && !data.applications.some((i) => i.module === '10' && !i.closed_at) && (
+                  <a className="btn small" href={'#transfers/new/' + p.id}>
+                    <Plus size={14} />
+                    {p.inheritance ? 'Start inheritance' : 'Start transfer'}
+                  </a>
+                )}
+              </div>
+            )}
+          </Panel>
+        )}
       {p.retired && (
         <div className="notice">Retired on {shortDate(p.retired)}. This record is kept for history.</div>
       )}

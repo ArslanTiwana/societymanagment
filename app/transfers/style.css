@@ -1,0 +1,59 @@
+.tx-new {
+  padding: var(--card-pad);
+}
+.tx-title {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: var(--control);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.tx-title .between {
+  align-items: baseline;
+  gap: 16px;
+}
+.tx-title small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.tx-title b {
+  color: var(--success);
+  font-variant-numeric: tabular-nums;
+}
+.tx-recipient {
+  display: grid;
+  gap: 8px;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) 88px auto;
+}
+.tx-recipient.tx-file {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tx-recipient .ico {
+  height: 42px;
+}
+.tx-body .row,
+.tx-new .row {
+  line-height: 1.45;
+  align-items: flex-start;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.tx-body .row input[type='checkbox'] {
+  flex: none;
+  margin-top: 2px;
+}
+@media (max-width: 400px) {
+  .tx-recipient:not(.tx-file) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .tx-recipient .field:first-child {
+    grid-column: 1 / -1;
+  }
+  .tx-new {
+    padding: 15px;
+  }
+}

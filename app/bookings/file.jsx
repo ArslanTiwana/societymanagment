@@ -231,6 +231,12 @@ export function FileDetail({ ctx, file }) {
                 Record payment
               </button>
             )}
+            {file.status === 'Booked' && rights.transferCase && (
+              <a className="btn" href={'#transfers/file/' + file.id}>
+                <Repeat2 size={15} />
+                Transfer file
+              </a>
+            )}
             {file.status === 'Booked' && rights.transfer && (
               <button className="btn" onClick={action('Transfer file')}>
                 <Repeat2 size={15} />

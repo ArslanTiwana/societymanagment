@@ -665,7 +665,12 @@ export function MapView({ ctx, target }) {
       )}
       {!editing && rights.create && (
         <div className="lm-draw">
-          <button className="btn dark" onClick={() => toggle('draw')} aria-expanded={panel === 'draw'}>
+          <button
+            className="btn dark"
+            disabled={ctx.busy}
+            onClick={() => toggle('draw')}
+            aria-expanded={panel === 'draw'}
+          >
             <PenLine size={16} />
             Draw
             <ChevronDown size={14} />
@@ -753,7 +758,12 @@ export function MapView({ ctx, target }) {
           </button>
         </div>
       )}
-      {panel === 'layers' && <Layers {...{ ctx, pref, patch, file }} close={clear} />}
+      {panel === 'layers' && (
+        <Layers
+          {...{ ctx, pref, patch, file }}
+          close={() => show((active) => (active === 'layers' ? '' : active))}
+        />
+      )}
       {align && (
         <Align {...{ ctx, pref, patch, file, plan, align, change }} cancel={cancel} done={cancel} />
       )}

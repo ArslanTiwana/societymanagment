@@ -1,4 +1,6 @@
 'use client'
+import { Possession, Transfers, Certificates } from '../cases/register'
+import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from '../bookings/bookings'
 import { Membership } from '../membership/membership'
 import { Registry as PropertyRegistry } from '../registry/registry'
@@ -176,6 +178,9 @@ export function SignIn({ surface, slug, profile }) {
   )
 }
 const panels = {
+  possession: ['Possession', PossessionIcon, Possession],
+  transfers: ['Transfers & inheritance', ArrowRightLeft, Transfers],
+  certificates: ['Certificates', FileBadge, Certificates],
   bookings: ['Booking & allotment', Files, Bookings],
   membership: ['Membership & ownership', ContactRound, Membership],
   registry: ['Property registry', House, PropertyRegistry],
@@ -215,7 +220,15 @@ export function Access({ initial, surface }) {
   const prop = properties.find((p) => p.id === property) || properties[0]
   const enabled = society.modules['02'] === 'Enabled'
   const pages = resident
-    ? ['home', ...(owner ? ['family', 'rentals'] : []), 'activity', 'profile']
+    ? [
+        'home',
+        ...(owner && society.modules['09'] === 'Enabled' ? ['possession'] : []),
+        ...(owner && society.modules['10'] === 'Enabled' ? ['transfers'] : []),
+        ...(society.modules['11'] === 'Enabled' ? ['certificates'] : []),
+        ...(owner ? ['family', 'rentals'] : []),
+        'activity',
+        'profile',
+      ]
     : [
         ...(!office && society.modules['04'] === 'Enabled' && actor.overrides?.['04:View'] !== false
           ? ['dashboard']
@@ -224,6 +237,11 @@ export function Access({ initial, surface }) {
         ...(!office && society.modules['06'] === 'Enabled' && can(actor, '06:View') ? ['registry'] : []),
         ...(!office && society.modules['07'] === 'Enabled' && can(actor, '07:View') ? ['membership'] : []),
         ...(!office && society.modules['08'] === 'Enabled' && can(actor, '08:View') ? ['bookings'] : []),
+        ...(!office && society.modules['09'] === 'Enabled' && can(actor, '09:View') ? ['possession'] : []),
+        ...(!office && society.modules['10'] === 'Enabled' && can(actor, '10:View') ? ['transfers'] : []),
+        ...(!office && society.modules['11'] === 'Enabled' && can(actor, '11:View')
+          ? ['certificates']
+          : []),
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),
@@ -244,7 +262,8 @@ export function Access({ initial, surface }) {
     const read = () => {
       const data = latest.current
       if (location.hash !== '#work') setQueue('')
-      const [tab, id] = location.hash.slice(1).split('/')
+      const [tab, ...parts] = location.hash.slice(1).split('/')
+      const id = parts.join('/')
       setPage(tab)
       menu(false)
       show(null)
@@ -252,7 +271,13 @@ export function Access({ initial, surface }) {
       if (office && tab === 'owners' && id === 'numbering') {
         show({ op: 'numbers', title: 'Membership numbering', item: {} })
         history.replaceState(null, '', location.pathname + '#owners')
-      } else if (id && !resident && !['land', 'registry', 'membership', 'bookings'].includes(tab)) {
+      } else if (
+        id &&
+        !resident &&
+        !['land', 'registry', 'membership', 'bookings', 'possession', 'transfers', 'certificates'].includes(
+          tab,
+        )
+      ) {
         const source =
           tab === 'work'
             ? [...data.work, ...(data.closed || [])]
@@ -340,12 +365,15 @@ export function Access({ initial, surface }) {
           title: result.secret ? 'Share credentials privately' : 'Login ID',
           item: result,
         })
-      else show(null)
+      // Keep the current form visible while its register is refreshing.
+      // Otherwise a second action on the stale row can appear to do nothing.
       try {
         set(await call(path))
       } catch {
         problem('Saved. Refresh this page to see the latest records.')
         return
+      } finally {
+        if (!result.login) show(null)
       }
       if (!result.login) toast(op === 'email' ? 'Verification email sent' : 'Changes saved')
     } catch (e) {
@@ -541,7 +569,19 @@ export function Access({ initial, surface }) {
           <View
             ctx={ctx}
             key={
-              tab + property + (['land', 'registry', 'membership', 'bookings'].includes(tab) ? filter : '')
+              tab +
+              property +
+              ([
+                'land',
+                'registry',
+                'membership',
+                'bookings',
+                'possession',
+                'transfers',
+                'certificates',
+              ].includes(tab)
+                ? filter
+                : '')
             }
             title={title}
           />
