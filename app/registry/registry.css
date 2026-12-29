@@ -452,14 +452,14 @@ dialog:has(.rg-import-head) {
   .rg-totals small {
     font-size: 12px;
   }
-  .rg-table td {
+  .rg-table :is(th, td) {
     padding-left: 9px;
     padding-right: 9px;
   }
-  .rg-table td:first-child {
+  .rg-table :is(th, td):first-child {
     padding-left: 14px;
   }
-  .rg-table td:last-child {
+  .rg-table :is(th, td):last-child {
     padding-right: 14px;
   }
 }
@@ -471,7 +471,7 @@ dialog:has(.rg-import-head) {
     width: 48%;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 690px) {
   .rg-event {
     display: grid;
   }
@@ -501,10 +501,11 @@ dialog:has(.rg-import-head) {
     gap: 18px;
   }
   .rg-title .row {
-    justify-content: flex-start;
+    width: 100%;
     gap: 6px;
   }
   .rg-title .btn {
+    flex: 1 1 auto;
     font-size: 12px;
     padding: 9px 8px;
     gap: 4px;
@@ -520,7 +521,11 @@ dialog:has(.rg-import-head) {
     gap: 8px;
   }
   .rg-sort {
-    max-width: 150px !important;
+    flex: 1;
+    min-width: 0;
+  }
+  .rg-table .finder {
+    flex-basis: 100%;
   }
   .rg-import-head {
     grid-template-columns: 1fr auto;
@@ -542,10 +547,43 @@ dialog:has(.rg-import-head) {
     display: none;
   }
   .rg .rg-table .scroll tbody td {
-    padding: 8px 15px;
+    padding: 4px 0;
     white-space: normal;
+  }
+  .rg .rg-table .scroll td:has(> small) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 10px;
+  }
+  .rg .rg-table .scroll td > small {
+    grid-column: 2;
+    justify-self: end;
   }
   .rg-preview table td {
     max-width: none;
+  }
+}
+@media (max-width: 389px) {
+  .rg-result .rg-pair:has(select) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rg-title .btn svg,
+  .rg-table .toolbar .btn svg {
+    display: none;
+  }
+  .rg-title .btn,
+  .rg-table .toolbar .btn {
+    padding-inline: 6px;
+  }
+  .rg-totals > button {
+    gap: 6px;
+    padding: 9px 7px;
+  }
+  .rg-totals small,
+  .rg-tabs button {
+    font-size: 12px;
+  }
+  .rg-tabs {
+    gap: 12px;
   }
 }

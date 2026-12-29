@@ -191,7 +191,14 @@ export function Dashboard({ ctx: parent }) {
   const drill = (m) => open('details', m.key === 'duesGroups' ? 'Outstanding dues' : m.label, m)
   const filter = (next) => change((current) => ({ ...current, ...next }))
   const href = (key) =>
-    '/' + society.slug + '/' + (staff ? 'staff?open=' + encodeURIComponent(key) : 'accounts') + '#' + key
+    key.startsWith('membership/')
+      ? '#' + key
+      : '/' +
+        society.slug +
+        '/' +
+        (staff ? 'staff?open=' + encodeURIComponent(key) : 'accounts') +
+        '#' +
+        key
   const save = async (body) => {
     if (busy) return
     wait(true)

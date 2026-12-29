@@ -1,6 +1,6 @@
 # SocietyManagment
 
-Modules 01 through 06 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards, interactive land plans and the property registry on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 through 07 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards, interactive land plans, the property registry, membership and ownership on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
@@ -43,7 +43,7 @@ Open **Accounts & access** from the platform or society office. Each society has
 
 For FOECHS the first upgrade adds three fictional owners, four properties, one family account, two portion tenancies, three employees, roles, activity and example charges. Each login has a random password. Use **Owners → Manage → Reset password** for an owner with credentials, or **Issue owner login** for an unissued primary owner. Confirm identity for resets. The requester sees each generated password once. Existing office passwords, settings and work items are preserved.
 
-- **Property access** records an address, shares and a primary owner. Handover actions apply an already verified sale or inheritance. The full transfer workflow and land register belong to later modules.
+- **Property access** records an address, shares and a primary owner. Handover actions apply an already verified sale or inheritance. The full transfer workflow belongs to Module 10.
 - **Employees** remains available independently of payroll. Sign-in checks the effective date in Pakistan time. The next account or work register request processes due employment handovers.
 - **Roles & permissions** combines role grants, then applies account overrides. Affected users must sign in again. The society account log excludes sign-ins, password resets, reactivations and permission details.
 - **Resident requests** supports household requests, external payment references and manual verification. Submissions transfer no money. Operational dispatch, gate admission, reservation fulfillment and financial settlement belong to later modules. The sample hall booking uses an illustrative 80% refund policy.
@@ -97,6 +97,20 @@ The **Property registry** at `/#registry` lists current holdings and their statu
 - **History** and **Retired** retain previous holdings. Current counts exclude them, while earlier payments stay in the financial history. FOECHS samples include Olive Court, independently billed units and a subdivision of Plot 14 followed by an amalgamation of Plot 14B and Plot 15 into Plot 16.
 - **Import Excel** provides a society-specific template. Use the first sheet, one holding per row, up to 3,000 rows and 6 MB per workbook. Use existing memberships and building references. Enter unit labels under Address / Property. For a unit, leave other address levels blank to inherit the building address. For joint ownership use manual entry. The browser reads the workbook and sends rows for server validation. Only rows marked ready are confirmed and validated again in one transaction. Duplicate or invalid rows do not overwrite data. Export downloads the currently filtered records.
 - The API is `/api/v1/registry/<slug>/<office|staff>`. GET returns the scoped register or linked details with `?item=<id>`. POST accepts the current version and `property`, `building`, `occupancy`, `charge`, `split`, `merge`, `preview` or `import` as the operation. The server checks society and permissions for registry, owners, leases, land, account access and billing independently.
+
+## Membership and ownership
+
+Open **Membership** at `/#membership`. Staff use `/<slug>/staff#membership`. The office, property registry, resident portal and membership register share a single owner ID per society.
+
+1. **Check identity** or select **New application**. Supply a CNIC, NICOP or passport for a person. Supply a registration number and at least one representative for a company or organization. The directory and its Excel export show masked identifiers. The identity check validates formats and searches this society only. The office is responsible for verifying the submitted identity and authority against original documents.
+2. A pending application appears once in the work register and approval queue. Open it from there or in **Applications**. Approve, reject or revise and resubmit. Configured department approval steps run in order. After an intermediate approval, reject and resubmit if the details need correction. Generic work actions cannot close the case. Open applications block module deactivation.
+3. Final approval assigns the next available number from **Numbering rules** or a unique manual number. There is no password or property access until a primary holding is linked and the office issues credentials. The office can register multiple holdings against the same membership. The registry Excel import accepts the earlier template and an extended template with optional owner document type and number. If provided, both must match the membership.
+4. **Ownership** shows shares and the primary owner. A change of primary owner uses the existing household and rental handover process. Co-ownership alone confers no portal access. Nominees are recorded separately for each member and holding. They confer no login, title or inheritance rights in the system. Replaced nominations and nominations on a former holding stay in the database as history.
+5. An entity retains its holdings when its representatives change. A matching individual membership is linked for reference. Changing the set of representatives ends the organization's active sessions and clears the prior organization login password and recovery email. The office can issue new credentials. Personal accounts stay independent.
+
+The API is `/api/v1/membership/<slug>/<office|staff>`. GET returns the register or details for `?item=<id>`. POST requires the register version and one of `check`, `apply`, `edit`, `approve`, `reject`, `nominees` or `primary`. Module 07 controls review and editing. Property information also requires registry access. The primary owner action requires both membership and account editing permissions. Register changes and decisions run in database transactions.
+
+Existing owners retain their numbers and UUIDs. Earlier owners without a recorded document can be completed via **Edit member**. Duplicate detection cannot match a missing identity. Fictional FOECHS records include the Olive Square Trading membership, a pending application, a nominee on Olive Court Flat 101 and the existing joint ownership of House 86.
 
 ## Final project handover
 

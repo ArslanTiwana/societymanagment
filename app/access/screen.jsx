@@ -1,10 +1,11 @@
 'use client'
+import { Membership } from '../membership/membership'
 import { Registry as PropertyRegistry } from '../registry/registry'
 import { Land } from '../land/land'
 import { Map as PlanIcon } from 'lucide-react'
 import { Dashboard } from '../dashboard/dashboard'
 import { LayoutDashboard } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import {
   ArrowRight,
   Network,
@@ -89,7 +90,7 @@ export function SignIn({ surface, slug, profile }) {
         )
       } else {
         await call(path + surface + '/login', fields)
-        location.replace('/' + slug + '/' + surface)
+        location.replace('/' + slug + '/' + surface + (staff ? location.hash : ''))
       }
     } catch (e) {
       problem(e.message)
@@ -172,6 +173,7 @@ export function SignIn({ surface, slug, profile }) {
   )
 }
 const panels = {
+  membership: ['Membership & ownership', ContactRound, Membership],
   registry: ['Property registry', House, PropertyRegistry],
   land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Work dashboard', LayoutDashboard, Dashboard],
@@ -216,6 +218,7 @@ export function Access({ initial, surface }) {
           : []),
         ...(!office && society.modules['05'] === 'Enabled' && can(actor, '05:View') ? ['land'] : []),
         ...(!office && society.modules['06'] === 'Enabled' && can(actor, '06:View') ? ['registry'] : []),
+        ...(!office && society.modules['07'] === 'Enabled' && can(actor, '07:View') ? ['membership'] : []),
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),
@@ -228,15 +231,23 @@ export function Access({ initial, surface }) {
   const tab = pages.includes(page) ? page : pages[0]
   const [title, , View] = panels[tab]
   const path = '/api/v1/access/' + society.slug + '/' + surface
+  const latest = useRef(data)
+  useEffect(() => {
+    latest.current = data
+  }, [data])
   useEffect(() => {
     const read = () => {
+      const data = latest.current
       if (location.hash !== '#work') setQueue('')
       const [tab, id] = location.hash.slice(1).split('/')
       setPage(tab)
       menu(false)
       show(null)
       setFilter(id || '')
-      if (id && !resident && !['land', 'registry'].includes(tab)) {
+      if (office && tab === 'owners' && id === 'numbering') {
+        show({ op: 'numbers', title: 'Membership numbering', item: {} })
+        history.replaceState(null, '', location.pathname + '#owners')
+      } else if (id && !resident && !['land', 'registry', 'membership'].includes(tab)) {
         const source =
           tab === 'work'
             ? [...data.work, ...(data.closed || [])]
@@ -339,6 +350,13 @@ export function Access({ initial, surface }) {
     }
   }
   const ctx = {
+    refresh: async () => {
+      try {
+        set(await call(path))
+      } catch {
+        problem('Reload for the latest accounts.')
+      }
+    },
     data,
     actor,
     tab,
@@ -409,7 +427,7 @@ export function Access({ initial, surface }) {
                   onClick={() => go(id)}
                 >
                   <Icon size={19} />
-                  <span className="navlabel">{label}</span>
+                  <span className="navlabel">{id === 'membership' ? 'Membership' : label}</span>
                 </button>
               </div>
             )
@@ -517,7 +535,7 @@ export function Access({ initial, surface }) {
             )}
           <View
             ctx={ctx}
-            key={tab + property + (['land', 'registry'].includes(tab) ? filter : '')}
+            key={tab + property + (['land', 'registry', 'membership'].includes(tab) ? filter : '')}
             title={title}
           />
         </main>

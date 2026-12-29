@@ -364,6 +364,11 @@ function Person({ ctx, item: p }) {
           <small>
             {p.email ? p.email + (p.verified ? ' · Verified' : ' · Unverified') : 'No email on file'}
           </small>
+          {data.society.modules['07'] === 'Enabled' && can('07:View') && (
+            <a className="bare" href={(office ? '/' + data.society.slug : '') + '#membership/' + p.id}>
+              View membership
+            </a>
+          )}
           <Panel title="Ownership">
             {data.properties
               .filter((h) => h.shares[p.id])
@@ -429,7 +434,7 @@ function Person({ ctx, item: p }) {
               )}
             </>
           )}
-          {owner && allowed && (
+          {owner && !p.entity && allowed && (
             <Button danger onClick={() => open('death', 'Record owner death', p)}>
               Record death
             </Button>
@@ -692,7 +697,7 @@ export function Actions({ ctx, op, item: p }) {
             sub={(id === p.holder ? 'Primary' : 'Co-owner') + ' · ' + n / 100 + '%'}
           />
         ))}
-        {can('02:Edit') && (
+        {can('02:Edit') && data.society.modules['07'] === 'Enabled' && can('07:View') && can('07:Edit') && (
           <Button
             onClick={() => open('transfer', p.inheritance ? 'Complete inheritance' : 'Change ownership', p)}
           >
@@ -883,6 +888,18 @@ export function Actions({ ctx, op, item: p }) {
         )}
       </div>
     )
+  if (op === 'task' && p.membership_id)
+    return (
+      <div className="stack pad">
+        <h3>{p.title}</h3>
+        <a
+          className="btn dark"
+          href={(office ? '/' + data.society.slug : '') + '#membership/' + p.membership_id}
+        >
+          Review membership
+        </a>
+      </div>
+    )
   if (op === 'task')
     return (
       <div className="stack pad">
@@ -988,35 +1005,13 @@ export function Actions({ ctx, op, item: p }) {
         <small>Existing membership numbers stay unchanged. The counter skips numbers already in use.</small>
       </Form>
     )
-  if (op === 'owner' || op === 'employee')
+  if (op === 'employee')
     return (
-      <Form
-        {...form}
-        label={op === 'owner' ? 'Register owner' : 'Add employee'}
-        onSave={(b) => save(op, b)}
-      >
+      <Form {...form} label="Add employee" onSave={(b) => save(op, b)}>
         <Field label="Full name" name="name" maxLength={100} />
-        {op === 'owner' ? (
-          <>
-            <Field
-              label="Membership number"
-              required={false}
-              placeholder={data.settings.suggested}
-              hint="Leave blank to use the next number or enter a manual override."
-              name="login"
-            />
-            <Field label="Email (optional)" type="email" name="email" required={false} />
-            <p className="notice">
-              Link a primary property after registration. You can issue the owner login separately.
-            </p>
-          </>
-        ) : (
-          <>
-            <Field label="Employee ID" name="login" />
-            <Field label="Job title" name="job" />
-            <small>Work logins are issued separately after registration.</small>
-          </>
-        )}
+        <Field label="Employee ID" name="login" />
+        <Field label="Job title" name="job" />
+        <small>Work logins are issued separately after registration.</small>
       </Form>
     )
   if (op === 'issueOwner' || op === 'change')

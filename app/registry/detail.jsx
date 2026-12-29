@@ -216,6 +216,7 @@ export function Detail({ ctx, p }) {
           {Object.entries(p.shares).map(([id, share]) => (
             <Line
               key={id}
+              onClick={r.membership ? () => location.assign('#membership/' + id) : undefined}
               title={people.get(id)?.name || 'Member'}
               sub={[people.get(id)?.login, id === p.holder ? 'Primary owner' : 'Co-owner'].join(' · ')}
             >

@@ -1,4 +1,6 @@
 'use client'
+import { Membership } from './membership/membership'
+import { ContactRound } from 'lucide-react'
 import { Registry } from './registry/registry'
 import { House as RegistryIcon } from 'lucide-react'
 import { Land } from './land/land'
@@ -70,7 +72,8 @@ export function Login({ name, profile }) {
         society: name,
       })
       const target = name ? '/' + name : '/'
-      if (['#land', '#registry', '#dashboard'].includes(location.hash.split('/')[0])) location.reload()
+      if (['#land', '#registry', '#dashboard', '#membership'].includes(location.hash.split('/')[0]))
+        location.reload()
       else location.replace(target)
     } catch (err) {
       setProblem(err.message)
@@ -131,6 +134,7 @@ export function Login({ name, profile }) {
   )
 }
 const nav = {
+  membership: ['Membership & ownership', ContactRound, Membership],
   registry: ['Property registry', RegistryIcon, Registry],
   land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Administration', ChartNoAxesCombined, Dashboard],
@@ -151,6 +155,7 @@ function SearchPanel({ ctx }) {
       .filter(
         ([k]) =>
           (root || k !== 'societies') &&
+          (k !== 'membership' || data.society.modules['07'] === 'Enabled') &&
           (k !== 'registry' || data.society.modules['06'] === 'Enabled') &&
           (k !== 'land' || data.society.modules['05'] === 'Enabled') &&
           (k !== 'dashboard' || data.society.modules['04'] === 'Enabled'),
@@ -188,6 +193,7 @@ export function Console({ initial }) {
   const page =
     Object.hasOwn(nav, key) &&
     (root || key !== 'societies') &&
+    (key !== 'membership' || society.modules['07'] === 'Enabled') &&
     (key !== 'registry' || society.modules['06'] === 'Enabled') &&
     (key !== 'land' || society.modules['05'] === 'Enabled') &&
     (key !== 'dashboard' || society.modules['04'] === 'Enabled')
@@ -284,7 +290,14 @@ export function Console({ initial }) {
       setBusy(false)
     }
   }
-  const ctx = { data, root, go, open, close, save, busy, pending, select, filter }
+  async function refresh() {
+    try {
+      setData(await request('workspace?society=' + society.slug))
+    } catch {
+      setError('Reload the workspace to see the latest cases.')
+    }
+  }
+  const ctx = { data, root, go, open, close, save, busy, pending, select, filter, refresh }
   const item = (id) => {
     const [label, Icon] = nav[id]
     return (
@@ -297,7 +310,7 @@ export function Console({ initial }) {
         onClick={() => go(id)}
       >
         <Icon size={19} />
-        <span className="navlabel">{label}</span>
+        <span className="navlabel">{id === 'membership' ? 'Membership' : label}</span>
         {id === 'work' && pending.length > 0 && <Tag>{pending.length}</Tag>}
       </button>
     )
@@ -337,6 +350,7 @@ export function Console({ initial }) {
           {society.modules['04'] === 'Enabled' && item('dashboard')}
           {society.modules['05'] === 'Enabled' && item('land')}
           {society.modules['06'] === 'Enabled' && item('registry')}
+          {society.modules['07'] === 'Enabled' && item('membership')}
           {root && item('societies')}
           <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
             <UsersRound size={19} />
@@ -411,7 +425,7 @@ export function Console({ initial }) {
             <div className="spacer" />
             <button className="search-trigger" aria-label="Search" onClick={() => open('search')}>
               <Search size={18} />
-              <span>Search cases, modules, settings</span>
+              <span>Search workspace</span>
               <kbd>/</kbd>
             </button>
             <div className="vline" />

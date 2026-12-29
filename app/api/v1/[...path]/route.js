@@ -1,3 +1,4 @@
+import { membership } from '../../../../lib/membership/service.mjs'
 import { registry } from '../../../../lib/registry/service.mjs'
 import { land } from '../../../../lib/land/service.mjs'
 import { dashboard } from '../../../../lib/dashboard/service.mjs'
@@ -18,20 +19,21 @@ async function route(req, ctx) {
     if (path.startsWith('access/')) return await accessApi(req, path.split('/'), jar)
     const token = jar.get(sessionCookie)?.value
     const db = database()
-    if (path.startsWith('registry/')) {
+    if (path.startsWith('registry/') || path.startsWith('membership/')) {
+      const service = path.startsWith('registry/') ? registry : membership
       const [, name, surface, ...extra] = path.split('/')
       if (extra.length || !['GET', 'POST'].includes(req.method))
         return json({ error: 'Unknown operation.' }, 404)
       const auth = surface === 'staff' ? jar.get('access_staff')?.value : token
       if (!auth) return json({ error: 'Sign in to continue.' }, 401)
       return json(
-        await registry(
+        await service(
           db,
           slug(name),
           surface,
           auth,
           Object.fromEntries(new URL(req.url).searchParams),
-          req.method === 'POST' ? await body(req, 3600000) : null,
+          req.method === 'POST' ? await body(req, service === registry ? 3600000 : 90000) : null,
         ),
       )
     }

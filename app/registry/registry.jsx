@@ -398,7 +398,7 @@ function Directory({ ctx }) {
               find(x)
               set(0)
             }}
-            placeholder={r.owners ? 'Search address, reference or owner' : 'Search address or reference'}
+            placeholder={r.owners ? 'Address, reference or owner' : 'Address or reference'}
           >
             <button className="btn" aria-expanded={more} onClick={() => show(!more)}>
               <SlidersHorizontal size={16} />

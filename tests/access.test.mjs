@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { membership } from '../lib/membership/service.mjs'
 import assert from 'node:assert/strict'
 import { localDb } from '../scripts/local-db.mjs'
 import { signIn, transaction, one } from '../lib/data.mjs'
@@ -22,7 +23,7 @@ test('Account lifecycle and property isolation', async (t) => {
   }
   const office = use('office', root)
   const start = await office.get()
-  assert.equal(start.members.length, 13)
+  assert.equal(start.members.length, 14)
   assert.equal(start.employees.length, 3)
   const ownerId = (login) => start.members.find((p) => p.login === login).id
   const home = start.properties.find((p) => p.address.endsWith('House 86')),
@@ -187,10 +188,21 @@ test('Account lifecycle and property isolation', async (t) => {
   assert.equal(left.work.find((r) => r.id === approval.id).escalated, true)
   await install(db, undefined)
   assert.equal((await office.get()).properties.length, 21)
-  assert.equal((await office.get()).members.length, 14)
+  assert.equal((await office.get()).members.length, 15)
   await office.run('numbers', { prefix: 'MEM-', digits: 5, next_number: 18, step: 2 })
-  await office.run('owner', { name: 'New Owner' })
-  await office.run('owner', { name: 'Another Owner', login: 'MEM-00020' })
+  await assert.rejects(
+    () => office.run('owner', { name: 'Unapproved owner' }),
+    (e) => e.status === 409,
+  )
+  const join = async (input) =>
+    membership(db, slug, 'office', root, {}, { ...input, version: (await office.get()).version })
+  for (const [name, identity, login] of [
+    ['New Owner', 'DEMO101', null],
+    ['Another Owner', 'DEMO102', 'MEM-00020'],
+  ]) {
+    const { id } = await join({ op: 'apply', name, type: 'Individual', idType: 'Passport', identity })
+    await join({ op: 'approve', id, login })
+  }
   const update = await office.get()
   assert.equal(update.settings.suggested, 'MEM-00022')
   const fresh = update.members.find((p) => p.login === 'MEM-00018')

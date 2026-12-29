@@ -98,7 +98,11 @@ export function ImportForm({ ctx }) {
           className="btn small"
           onClick={async () => {
             try {
-              await workbook(columns(rules.levels), [], ctx.slug + '-property-template')
+              await workbook(
+                columns(rules.levels, ctx.v.rights.membership),
+                [],
+                ctx.slug + '-property-template',
+              )
             } catch (e) {
               error('Could not create the template. ' + e.message)
             }
@@ -109,9 +113,11 @@ export function ImportForm({ ctx }) {
         </button>
       </div>
       <small>
-        Use one row per property with an existing owner membership. Keep the column headings in order. To
-        import units, enter the building code under Building reference and the unit number under Address /
-        Property. Leave shared address levels blank.
+        Use one row per property with an approved membership.{' '}
+        {ctx.v.rights.membership &&
+          'For an extra identity check, fill both optional owner ID columns using CNIC, NICOP, Passport or Registration.'}{' '}
+        Keep the column headings in order. To import units, enter the building code under Building reference
+        and the unit number under Address / Property. Leave shared address levels blank.
       </small>
       <details>
         <summary>Allowed classes and categories</summary>

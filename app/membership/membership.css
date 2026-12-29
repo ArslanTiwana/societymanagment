@@ -1,0 +1,344 @@
+/* Membership shares the property registry's navigation and table rhythm. */
+.mb .rg-tabs button {
+  white-space: nowrap;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.mb-count {
+  font-size: 11px;
+  line-height: 18px;
+  min-width: 18px;
+  text-align: center;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--tint);
+  padding: 0 4px;
+}
+.mb .rg-label,
+.mb-data .rg-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mb .rg-label > span:last-child {
+  min-width: 0;
+}
+.mb .rg-label b {
+  min-width: 0;
+  max-width: 230px;
+}
+.mb .rg-label small {
+  overflow-wrap: anywhere;
+  max-width: 220px;
+}
+.mb .rg-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mb .rg-table td:nth-child(2) {
+  max-width: 160px;
+}
+.mb .rg-table th:last-child,
+.mb .rg-table td:last-child {
+  width: 95px;
+}
+.mb .rg-table td:last-child .bare {
+  white-space: nowrap;
+}
+.mb .rg-table .rg-state {
+  font-size: 12px;
+}
+.mb .rg-table td:nth-child(3) small {
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.mb .mb-number:hover {
+  color: var(--accent);
+}
+.mb-missing {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.mb-doc,
+.mb-group,
+.mb-contact,
+.mb-shares,
+.mb-holding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.mb-doc:has(select) {
+  grid-template-columns: minmax(122px, 37%) minmax(0, 1fr);
+}
+.mb-doc .field {
+  align-content: end;
+}
+.mb-doc input,
+.mb-doc select {
+  height: 45px;
+  width: 100%;
+}
+.mb-doc select {
+  padding-right: 6px;
+}
+.mb-tip,
+.mb-check,
+.mb-alert {
+  font-size: 13px;
+  border-radius: 12px;
+  padding: 13px 14px;
+  line-height: 1.5;
+}
+.mb-tip {
+  background: var(--warm);
+  color: var(--muted);
+}
+.mb-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--mint);
+  color: var(--success);
+}
+.mb-check.conflict,
+.mb-alert {
+  color: var(--gold);
+  background: var(--ecru);
+  align-items: flex-start;
+}
+.mb-check.conflict svg {
+  margin-top: 2px;
+}
+.mb-check.conflict p {
+  margin-top: 3px;
+}
+.mb-related h3 {
+  margin: 0;
+}
+.mb-data .rg-intro {
+  gap: 10px;
+}
+.mb-data .panelhead,
+.mb-data .ap-row {
+  min-height: 0;
+  gap: 6px;
+}
+.mb-data .panelhead {
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.mb-data .ap-row .grow {
+  flex-shrink: 0;
+  min-width: 86px;
+}
+.mb-data .ap-row span:last-child {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+.mb-data .rg-label {
+  gap: 9px;
+}
+.mb-data .rg-log {
+  flex-wrap: wrap;
+}
+.mb-data .rg-log small {
+  font-size: 12px;
+}
+.mb-data .rg-log > small {
+  flex-shrink: 1;
+}
+.mb-data .mb-tip {
+  font-size: 13px;
+}
+.mb-start {
+  justify-self: start;
+}
+.mb-address,
+.mb-secret {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.mb-address {
+  font-weight: 600;
+}
+.mb-address:hover,
+.mb-shares button:hover {
+  color: var(--accent);
+}
+.mb-secret {
+  font-size: 14px;
+  color: var(--muted);
+}
+.mb-secret button {
+  min-height: 32px;
+  min-width: 32px;
+  background: var(--warm);
+}
+.mb-holding {
+  gap: 0;
+  border: 1px solid var(--rule);
+  border-radius: 15px;
+  overflow: hidden;
+}
+.mb-contact {
+  font-size: 14px;
+  padding: 13px 15px;
+  gap: 6px;
+}
+.mb-contact + .mb-contact,
+.mb-contact + .ap-row,
+.mb-nominees {
+  border-top: 1px solid var(--line);
+}
+.mb-contact > .bare {
+  justify-self: start;
+}
+.mb-contact .between > small {
+  text-align: right;
+}
+.mb-contact > .rg-state {
+  justify-self: start;
+}
+.mb-holding > .mb-contact:first-child {
+  background: var(--soft);
+}
+.mb-nominees {
+  padding: 8px 15px;
+}
+.mb-data details {
+  font-size: 14px;
+}
+.mb-data summary small {
+  margin-top: 4px;
+}
+.mb-data details .mb-group {
+  margin-top: 15px;
+}
+.mb-shares {
+  font-size: 13px;
+  background: var(--warm);
+  padding: 12px;
+  border-radius: 10px;
+}
+.mb-shares small {
+  display: inline;
+}
+.mb-shares .between {
+  gap: 8px;
+  text-align: left;
+}
+@media (max-width: 1120px) and (min-width: 691px) {
+  .mb .rg-table td,
+  .mb .rg-table th {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+  .mb .rg-table th:first-child,
+  .mb .rg-table td:first-child {
+    padding-left: 14px;
+  }
+  .mb .rg-table th:last-child,
+  .mb .rg-table td:last-child {
+    padding-right: 14px;
+  }
+  .mb .rg-table .rg-symbol {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .mb .rg-title .row {
+    flex-wrap: wrap;
+  }
+  .mb .rg-table .rg-sort {
+    padding-right: 4px;
+  }
+  .mb .rg-tabs {
+    gap: 16px;
+  }
+  .mb .rg-tabs button {
+    font-size: 13px;
+  }
+  .mb .rg-table .toolbar .finder {
+    flex-basis: 100%;
+  }
+  .mb .rg-table .toolbar .btn,
+  .mb .rg-table .toolbar .rg-sort {
+    font-size: 13px;
+  }
+}
+@media (max-width: 690px) {
+  .mb .rg-table .scroll tbody td {
+    width: auto;
+    max-width: none;
+    padding: 5px 0;
+  }
+  .mb .rg-table .scroll td:nth-child(3) small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .mb .rg-label b,
+  .mb .rg-label small {
+    max-width: none;
+  }
+  .mb .rg-table .scroll td:last-child {
+    padding-bottom: 0;
+  }
+  .mb .rg-table .scroll td:first-child {
+    padding-top: 0;
+  }
+  .mb .rg-table .scroll td:first-child b {
+    font-size: 1rem;
+  }
+  .mb .rg-table .scroll td:last-child .bare {
+    min-height: 36px;
+  }
+  .mb .rg-table tbody tr {
+    gap: 4px;
+    padding-top: 19px;
+  }
+  .mb .rg-table .toolbar {
+    gap: 7px;
+  }
+  .mb .rg-title .btn {
+    font-size: 13px;
+  }
+  .mb .rg-totals span:last-child {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 389px) {
+  .mb .rg-title .btn {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .mb .rg-title .btn svg,
+  .mb-count {
+    display: none;
+  }
+  .mb .rg-tabs {
+    gap: 12px;
+  }
+  .mb-doc:has(select) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mb .rg-table .toolbar .btn {
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .mb .rg-table .toolbar .rg-sort {
+    max-width: 130px !important;
+  }
+  .mb .rg-table .toolbar {
+    gap: 5px;
+  }
+}
+
+.mb .rg-totals {
+  grid-auto-rows: 1fr;
+}

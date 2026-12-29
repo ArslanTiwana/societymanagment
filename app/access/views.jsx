@@ -99,8 +99,10 @@ export function Registry({ ctx, title }) {
             Numbering
           </button>
         )}
-        {owners && can('02:Create') && (
-          <Add label="Register owner" action={() => open('owner', 'Register owner')} />
+        {owners && data.society.modules['07'] === 'Enabled' && can('07:View') && can('07:Create') && (
+          <a className="btn dark" href={(office ? '/' + data.society.slug : '') + '#membership/new'}>
+            New application
+          </a>
         )}
         {workers && <Add label="Add employee" action={() => open('employee', 'Add employee')} />}
       </Head>

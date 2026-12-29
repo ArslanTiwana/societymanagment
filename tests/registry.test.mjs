@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { membership } from '../lib/membership/service.mjs'
 import assert from 'node:assert/strict'
 import { localDb } from '../scripts/local-db.mjs'
 import { signIn } from '../lib/data.mjs'
@@ -190,12 +191,16 @@ test('Unit isolation, validated imports, changes of title and live map links', a
   const empty = await other()
   assert.deepEqual(empty.items, [])
   await assert.rejects(() => other(null, { item: flat.id }))
-  await command(db, 'second', 'office', root, {
-    op: 'owner',
+  const submit = async (input) =>
+    membership(db, 'second', 'office', root, {}, { ...input, version: (await other()).version })
+  const applicant = await submit({
+    op: 'apply',
     name: 'Sample',
-    login: member.login,
-    version: empty.version,
+    type: 'Individual',
+    idType: 'Passport',
+    identity: 'TEST101',
   })
+  await submit({ op: 'approve', id: applicant.id, login: member.login })
   const v = await other()
   const valid = await other({
     op: 'preview',

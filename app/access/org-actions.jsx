@@ -430,7 +430,7 @@ function Case({ ctx, p }) {
           <Line title={'Rs ' + routing.amount.toLocaleString()} sub="Requested amount" />
         )}
       </Panel>
-      {approval && (
+      {approval && !p.membership_id && (
         <Panel title="Approval path">
           {routing.steps.map((step, i) => {
             const decision = routing.decisions.find((d) => d.steps.includes(step))
@@ -455,7 +455,14 @@ function Case({ ctx, p }) {
           })}
         </Panel>
       )}
-      {p.resolved_at ? (
+      {p.membership_id && !p.resolved_at ? (
+        <a
+          className="btn dark"
+          href={(ctx.office ? '/' + data.society.slug : '') + '#membership/' + p.membership_id}
+        >
+          Review membership
+        </a>
+      ) : p.resolved_at ? (
         <Line title={p.resolution} sub={stamp(p.resolved_at)} />
       ) : (
         <>
