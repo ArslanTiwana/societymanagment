@@ -1,3 +1,4 @@
+import { bookings } from '../../../../lib/bookings/service.mjs'
 import { membership } from '../../../../lib/membership/service.mjs'
 import { registry } from '../../../../lib/registry/service.mjs'
 import { land } from '../../../../lib/land/service.mjs'
@@ -19,9 +20,9 @@ async function route(req, ctx) {
     if (path.startsWith('access/')) return await accessApi(req, path.split('/'), jar)
     const token = jar.get(sessionCookie)?.value
     const db = database()
-    if (path.startsWith('registry/') || path.startsWith('membership/')) {
-      const service = path.startsWith('registry/') ? registry : membership
-      const [, name, surface, ...extra] = path.split('/')
+    if (path.startsWith('registry/') || path.startsWith('membership/') || path.startsWith('bookings/')) {
+      const [resource, name, surface, ...extra] = path.split('/')
+      const service = { registry, membership, bookings }[resource]
       if (extra.length || !['GET', 'POST'].includes(req.method))
         return json({ error: 'Unknown operation.' }, 404)
       const auth = surface === 'staff' ? jar.get('access_staff')?.value : token
@@ -33,7 +34,7 @@ async function route(req, ctx) {
           surface,
           auth,
           Object.fromEntries(new URL(req.url).searchParams),
-          req.method === 'POST' ? await body(req, service === registry ? 3600000 : 90000) : null,
+          req.method === 'POST' ? await body(req, service === membership ? 90000 : 3600000) : null,
         ),
       )
     }

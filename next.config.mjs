@@ -1,7 +1,7 @@
 export default {
   poweredByHeader: false,
   devIndicators: false,
-  serverExternalPackages: ['pg', 'nodemailer'],
+  serverExternalPackages: ['pg', '@prisma/client', '@prisma/adapter-pg', 'nodemailer'],
   async headers() {
     return [
       {

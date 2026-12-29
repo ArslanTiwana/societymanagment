@@ -1,0 +1,745 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model access_audit {
+  id            BigInt        @id @default(autoincrement())
+  society       String
+  actor         String
+  affected      String        @db.Uuid
+  event         String
+  at            DateTime      @default(now()) @db.Timestamptz(6)
+  access_people access_people @relation(fields: [society, affected], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  societies     societies     @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model access_links {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society           String
+  property          String            @db.Uuid
+  person            String            @db.Uuid
+  state             String            @default("active")
+  portion           String?
+  starts            DateTime?         @db.Date
+  ends              DateTime?         @db.Date
+  agreement         Bytes?
+  closed_at         DateTime?         @db.Timestamptz(6)
+  access_people     access_people     @relation(fields: [society, person], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  access_properties access_properties @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, property, person], map: "current_links", where: raw("(state <> 'ended'::text)"))
+  @@index([person], map: "people_links")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model access_payments {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society          String
+  bill             String           @unique(map: "pending_payment_claim", where: raw("(status = 'Pending'::text)")) @db.Uuid
+  person           String           @db.Uuid
+  amount           Int
+  reference        String
+  status           String           @default("Pending")
+  submitted_at     DateTime?        @default(now()) @db.Timestamptz(6)
+  reviewed_by      String?
+  reviewed_at      DateTime?        @db.Timestamptz(6)
+  paid_on          DateTime         @default(dbgenerated("((now() AT TIME ZONE 'Asia/Karachi'::text))::date")) @db.Date
+  channel          String           @default("Bank")
+  resident_records resident_records @relation(fields: [bill], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  access_people    access_people    @relation(fields: [society, person], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, paid_on], map: "payment_period")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model access_people {
+  id                                                              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society                                                         String
+  kind                                                            String
+  full_name                                                       String
+  login                                                           String
+  digest                                                          String?
+  initial                                                         Boolean?            @default(true)
+  status                                                          String              @default("active")
+  email                                                           String?
+  verified                                                        Boolean?            @default(false)
+  job                                                             String?
+  end_date                                                        DateTime?           @db.Date
+  end_reason                                                      String?
+  roles                                                           String[]            @default([]) @db.Uuid
+  overrides                                                       Json                @default("{}")
+  attempts                                                        Int?                @default(0)
+  attempted_at                                                    DateTime?           @db.Timestamptz(6)
+  created_at                                                      DateTime?           @default(now()) @db.Timestamptz(6)
+  access_audit                                                    access_audit[]
+  access_links                                                    access_links[]
+  access_payments                                                 access_payments[]
+  societies                                                       societies           @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  access_properties                                               access_properties[]
+  access_sessions                                                 access_sessions[]
+  access_tokens                                                   access_tokens[]
+  memberships                                                     memberships[]
+  resident_records_resident_records_society_payerToaccess_people  resident_records[]  @relation("resident_records_society_payerToaccess_people")
+  resident_records_resident_records_society_personToaccess_people resident_records[]  @relation("resident_records_society_personToaccess_people")
+  work_items_work_items_assigned_toToaccess_people                work_items[]        @relation("work_items_assigned_toToaccess_people")
+  work_items_work_items_resolved_staffToaccess_people             work_items[]        @relation("work_items_resolved_staffToaccess_people")
+
+  @@unique([society, id])
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model access_properties {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society            String
+  address            String
+  holder             String               @db.Uuid
+  shares             Json
+  inheritance        Boolean?             @default(false)
+  facts              Json                 @default("{}")
+  location           Json                 @default("{}")
+  registry_ref       String               @default(dbgenerated("('P-'::text || upper(\"left\"((gen_random_uuid())::text, 8)))"))
+  registry_class     String?
+  building_id        String?              @db.Uuid
+  unit_label         String?
+  floor_label        String?
+  retired_at         DateTime?            @db.Timestamptz(6)
+  registered_at      DateTime             @default(now()) @db.Timestamptz(6)
+  access_links       access_links[]
+  societies          societies            @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  access_people      access_people        @relation(fields: [society, holder], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  registry_buildings registry_buildings?  @relation(fields: [society, building_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction, map: "unit_parent")
+  access_transfers   access_transfers[]
+  booking_allotments booking_allotments?
+  land_features      land_features?
+  land_links         land_links[]
+  ownership_nominees ownership_nominees[]
+  resident_records   resident_records[]
+
+  @@unique([society, id])
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model access_roles {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society     String
+  name        String
+  permissions Json
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model access_sessions {
+  digest        String        @id
+  person        String        @db.Uuid
+  expires_at    DateTime      @db.Timestamptz(6)
+  access_people access_people @relation(fields: [person], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([person], map: "account_sessions")
+}
+
+model access_settings {
+  society     String    @id
+  prefix      String    @default("")
+  digits      Int       @default(4)
+  next_number Int       @default(1001)
+  step        Int       @default(1)
+  version     Int       @default(1)
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model access_tokens {
+  digest        String        @id
+  person        String        @db.Uuid
+  purpose       String
+  destination   String
+  sent_at       DateTime?     @default(now()) @db.Timestamptz(6)
+  expires_at    DateTime      @db.Timestamptz(6)
+  access_people access_people @relation(fields: [person], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([person, purpose])
+}
+
+model access_transfers {
+  id                BigInt            @id @default(autoincrement())
+  society           String
+  property          String            @db.Uuid
+  event             String
+  original          Json
+  resulting         Json
+  at                DateTime?         @default(now()) @db.Timestamptz(6)
+  access_properties access_properties @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model administrators {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society        String?          @unique(map: "single_officer", where: raw("(retired_at IS NULL)"))
+  username       String
+  digest         String
+  initial        Boolean          @default(true)
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  retired_at     DateTime?        @db.Timestamptz(6)
+  failures       Int              @default(0)
+  first_failure  DateTime?        @db.Timestamptz(6)
+  societies      societies?       @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  config_history config_history[]
+  sessions       sessions[]
+  work_items     work_items[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model booking_allotments {
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society           String
+  file_id           String            @db.Uuid
+  property          String            @db.Uuid
+  method            String
+  decision          String
+  allotted          DateTime          @db.Date
+  letter            String
+  snapshot          Json
+  created_at        DateTime          @default(now()) @db.Timestamptz(6)
+  booking_files     booking_files     @relation(fields: [society, file_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  access_properties access_properties @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, file_id])
+  @@unique([society, letter])
+  @@unique([society, property])
+}
+
+model booking_events {
+  id            BigInt        @id @default(autoincrement())
+  society       String
+  file_id       String        @db.Uuid
+  event         String
+  snapshot      Json
+  at            DateTime      @default(now()) @db.Timestamptz(6)
+  booking_files booking_files @relation(fields: [society, file_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, file_id, id], map: "booking_history")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model booking_files {
+  id                 String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society            String
+  reference          String
+  ref_key            String
+  holder             String              @db.Uuid
+  booked             DateTime            @db.Date
+  category           String
+  size               String
+  plan_id            String              @db.Uuid
+  plan               Json
+  original           Json
+  schedule           Json
+  status             String
+  reason             String?
+  created_at         DateTime            @default(now()) @db.Timestamptz(6)
+  booking_allotments booking_allotments?
+  booking_events     booking_events[]
+  societies          societies           @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  memberships        memberships         @relation(fields: [society, holder], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  booking_plans      booking_plans       @relation(fields: [society, plan_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  booking_holders    booking_holders[]
+  booking_payments   booking_payments[]
+  work_items         work_items?
+
+  @@unique([society, id])
+  @@unique([society, ref_key])
+}
+
+model booking_holders {
+  id            BigInt        @id @default(autoincrement())
+  society       String
+  file_id       String        @db.Uuid
+  holder        String        @db.Uuid
+  since         DateTime      @db.Date
+  reference     String
+  recorded_at   DateTime      @default(now()) @db.Timestamptz(6)
+  booking_files booking_files @relation(fields: [society, file_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  memberships   memberships   @relation(fields: [society, holder], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, file_id, id], map: "booking_chain")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model booking_payments {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society       String
+  file_id       String        @db.Uuid
+  installment   Int
+  payer         String        @db.Uuid
+  reference     String
+  ref_key       String
+  channel       String
+  amount        Int
+  paid_on       DateTime      @db.Date
+  created_at    DateTime      @default(now()) @db.Timestamptz(6)
+  booking_files booking_files @relation(fields: [society, file_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  memberships   memberships   @relation(fields: [society, payer], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, ref_key])
+  @@index([society, file_id, paid_on], map: "booking_receipts")
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model booking_plans {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society       String
+  name          String
+  terms         Json
+  archived      Boolean         @default(false)
+  created_at    DateTime        @default(now()) @db.Timestamptz(6)
+  booking_files booking_files[]
+  societies     societies       @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, id])
+}
+
+model collection_cases {
+  id               BigInt           @id @default(autoincrement())
+  society          String
+  bill             String           @db.Uuid
+  effective        DateTime         @db.Date
+  stage            String
+  actor            String
+  resident_records resident_records @relation(fields: [bill], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  societies        societies        @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, bill, effective(sort: Desc), id(sort: Desc)], map: "collection_case_idx")
+}
+
+model config_history {
+  id             BigInt         @id @default(autoincrement())
+  society        String?
+  actor          String         @db.Uuid
+  description    String
+  details        Json           @default("{}")
+  occurred_at    DateTime       @default(now()) @db.Timestamptz(6)
+  administrators administrators @relation(fields: [actor], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  societies      societies?     @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, id(sort: Desc)], map: "history_lookup")
+}
+
+model dashboard_layouts {
+  society   String
+  account   String
+  ordering  String[]
+  hidden    String[]  @default([])
+  version   Int       @default(1)
+  societies societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([society, account])
+}
+
+model dashboard_notices {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society    String
+  title      String
+  message    String
+  module     String
+  critical   Boolean
+  recipients String[]    @default([])
+  work_id    Int?
+  created_at DateTime    @default(now()) @db.Timestamptz(6)
+  closed_at  DateTime?   @db.Timestamptz(6)
+  actor      String
+  societies  societies   @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  work_items work_items? @relation(fields: [work_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model department_notices {
+  id         BigInt    @id @default(autoincrement())
+  society    String
+  recipients String[]
+  message    String
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  seen       String[]  @default([])
+  societies  societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model financial_activity {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society     String
+  effective   DateTime  @db.Date
+  kind        String
+  description String
+  amount      Int
+  account     String?
+  department  String?   @db.Uuid
+  actor       String
+  recorded_at DateTime? @default(now()) @db.Timestamptz(6)
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, effective], map: "activity_period")
+}
+
+model infrastructure_readings {
+  society    String    @id
+  categories Json
+  version    Int       @default(1)
+  updated_by String?
+  updated_at DateTime? @default(now()) @db.Timestamptz(6)
+  societies  societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model installation_log {
+  name       String    @id
+  applied_at DateTime? @default(now()) @db.Timestamptz(6)
+}
+
+model land_changes {
+  id          BigInt    @id @default(autoincrement())
+  society     String
+  actor       String
+  action      String
+  target      String?   @db.Uuid
+  before_data Json?
+  after_data  Json?
+  changed_at  DateTime  @default(now()) @db.Timestamptz(6)
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, id(sort: Desc)], map: "land_changes_idx")
+}
+
+model land_chunks {
+  society    String
+  file_id    String     @db.Uuid
+  part       Int
+  content    Bytes
+  land_files land_files @relation(fields: [society, file_id], references: [society, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([society, file_id, part])
+}
+
+model land_features {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society           String
+  kind              String
+  name              String
+  points            Json
+  width             Int                @default(18)
+  property          String?            @db.Uuid
+  parcel            String?            @db.Uuid
+  archived          Boolean            @default(false)
+  created_at        DateTime?          @default(now()) @db.Timestamptz(6)
+  societies         societies          @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  land_parcels      land_parcels?      @relation(fields: [society, parcel], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  access_properties access_properties? @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, property], map: "mapped_property", where: raw("(NOT archived)"))
+  @@index([society, kind], map: "map_layer")
+}
+
+model land_files {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society      String
+  parcel       String?       @db.Uuid
+  kind         String
+  title        String
+  reference    String?
+  filename     String
+  mime         String
+  bytes        Int
+  author       String        @db.Uuid
+  uploaded_by  String
+  created_at   DateTime?     @default(now()) @db.Timestamptz(6)
+  published_at DateTime?     @db.Timestamptz(6)
+  alignment    Json          @default("{}")
+  land_chunks  land_chunks[]
+  societies    societies     @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  land_parcels land_parcels? @relation(fields: [society, parcel], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, id])
+  @@index([society, published_at(sort: Desc)], map: "plan_versions")
+}
+
+model land_links {
+  society           String
+  parcel            String            @db.Uuid
+  property          String            @db.Uuid
+  land_parcels      land_parcels      @relation(fields: [society, parcel], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  access_properties access_properties @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([society, parcel, property])
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model land_parcels {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society       String
+  mouza         String
+  khasra        String
+  khewat        String
+  khatooni      String?
+  area          String
+  notes         String?
+  acquisition   Json            @default("{}")
+  owners        Json            @default("[]")
+  disputes      Json            @default("[]")
+  land_features land_features[]
+  land_files    land_files[]
+  land_links    land_links[]
+  societies     societies       @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, id])
+}
+
+model land_settings {
+  society     String    @id
+  version     Int       @default(1)
+  active_plan String?   @db.Uuid
+  palette     Json      @default("{}")
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model map_preferences {
+  society     String
+  principal   String    @db.Uuid
+  preferences Json
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([society, principal])
+}
+
+model membership_events {
+  id          BigInt      @id @default(autoincrement())
+  society     String
+  member      String      @db.Uuid
+  event       String
+  note        String      @default("")
+  at          DateTime    @default(now()) @db.Timestamptz(6)
+  memberships memberships @relation(fields: [society, member], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, member, id(sort: Desc)], map: "member_history")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model memberships {
+  id                 String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society            String
+  owner_id           String?              @db.Uuid
+  name               String
+  type               String
+  status             String
+  id_type            String?
+  identity           String?
+  phone              String               @default("")
+  email              String?
+  representatives    Json                 @default("[]")
+  reason             String?
+  created            DateTime             @default(now()) @db.Timestamptz(6)
+  approved           DateTime?            @db.Timestamptz(6)
+  booking_files      booking_files[]
+  booking_holders    booking_holders[]
+  booking_payments   booking_payments[]
+  membership_events  membership_events[]
+  societies          societies            @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+  access_people      access_people?       @relation(fields: [society, owner_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  ownership_nominees ownership_nominees[]
+  work_items         work_items?
+
+  @@unique([society, id])
+}
+
+model organization_history {
+  id          BigInt    @id @default(autoincrement())
+  society     String
+  occurred_at DateTime  @default(now()) @db.Timestamptz(6)
+  actor       String
+  event       String
+  snapshot    Json
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, id(sort: Desc)], map: "org_history_idx")
+}
+
+model organizations {
+  society   String    @id
+  state     Json
+  societies societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model ownership_nominees {
+  id                BigInt            @id @default(autoincrement())
+  society           String
+  member            String            @db.Uuid
+  property          String            @db.Uuid
+  records           Json
+  registered_at     DateTime          @default(now()) @db.Timestamptz(6)
+  ended_at          DateTime?         @db.Timestamptz(6)
+  memberships       memberships       @relation(fields: [society, member], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  access_properties access_properties @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, member, property], map: "current_nominees", where: raw("(ended_at IS NULL)"))
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model platform {
+  singleton Boolean @id @default(true)
+  name      String
+  revision  Int     @default(1)
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model registry_buildings {
+  id                String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society           String
+  reference         String
+  name              String
+  location          Json
+  created_at        DateTime            @default(now()) @db.Timestamptz(6)
+  access_properties access_properties[]
+  societies         societies           @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, id])
+}
+
+model registry_events {
+  id          BigInt    @id @default(autoincrement())
+  society     String
+  event       String
+  actor       String
+  reason      String?
+  inputs      String[]  @default([]) @db.Uuid
+  outputs     String[]  @default([]) @db.Uuid
+  recorded_at DateTime  @default(now()) @db.Timestamptz(6)
+  snapshot    Json      @default("{}")
+  societies   societies @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([society, id(sort: Desc)], map: "registry_events_by_society")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model resident_records {
+  id                                                           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  society                                                      String
+  property                                                     String             @db.Uuid
+  person                                                       String             @db.Uuid
+  kind                                                         String
+  title                                                        String
+  status                                                       String             @default("Open")
+  charge                                                       Int                @default(0)
+  paid                                                         Int                @default(0)
+  payer                                                        String?            @db.Uuid
+  portion                                                      String?
+  due_at                                                       DateTime?          @db.Timestamptz(6)
+  refund_percent                                               Int?
+  refund_due                                                   Int?
+  retained                                                     Boolean?           @default(false)
+  category_id                                                  String?            @db.Uuid
+  issued_on                                                    DateTime?          @default(dbgenerated("((now() AT TIME ZONE 'Asia/Karachi'::text))::date")) @db.Date
+  access_payments                                              access_payments?
+  collection_cases                                             collection_cases[]
+  access_people_resident_records_society_payerToaccess_people  access_people?     @relation("resident_records_society_payerToaccess_people", fields: [society, payer], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  access_people_resident_records_society_personToaccess_people access_people      @relation("resident_records_society_personToaccess_people", fields: [society, person], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  access_properties                                            access_properties  @relation(fields: [society, property], references: [society, id], onDelete: NoAction, onUpdate: NoAction)
+  work_items                                                   work_items?
+}
+
+model sessions {
+  digest         String         @id
+  principal      String         @db.Uuid
+  expires_at     DateTime       @db.Timestamptz(6)
+  administrators administrators @relation(fields: [principal], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([expires_at], map: "session_expiry")
+}
+
+model societies {
+  slug                    String                   @id
+  profile                 Json
+  modules                 Json
+  features                Json
+  rules                   Json
+  revision                Int                      @default(1)
+  created_at              DateTime                 @default(now()) @db.Timestamptz(6)
+  access_audit            access_audit[]
+  access_people           access_people[]
+  access_properties       access_properties[]
+  access_roles            access_roles[]
+  access_settings         access_settings?
+  administrators          administrators?
+  booking_files           booking_files[]
+  booking_plans           booking_plans[]
+  collection_cases        collection_cases[]
+  config_history          config_history[]
+  dashboard_layouts       dashboard_layouts[]
+  dashboard_notices       dashboard_notices[]
+  department_notices      department_notices[]
+  financial_activity      financial_activity[]
+  infrastructure_readings infrastructure_readings?
+  land_changes            land_changes[]
+  land_features           land_features[]
+  land_files              land_files[]
+  land_parcels            land_parcels[]
+  land_settings           land_settings?
+  map_preferences         map_preferences[]
+  memberships             memberships[]
+  organization_history    organization_history[]
+  organizations           organizations?
+  registry_buildings      registry_buildings[]
+  registry_events         registry_events[]
+  work_items              work_items[]
+}
+
+model work_handover {
+  id         BigInt     @id @default(autoincrement())
+  item       Int
+  previous   String?    @db.Uuid
+  assigned   String?    @db.Uuid
+  changed_at DateTime?  @default(now()) @db.Timestamptz(6)
+  work_items work_items @relation(fields: [item], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model work_items {
+  id                                                     Int                 @id @default(autoincrement())
+  society                                                String
+  module                                                 String
+  title                                                  String
+  submitted_at                                           DateTime            @default(now()) @db.Timestamptz(6)
+  snapshots                                              Json
+  resolved_at                                            DateTime?           @db.Timestamptz(6)
+  resolution                                             String?
+  resolved_by                                            String?             @db.Uuid
+  department                                             String              @default("General Administration")
+  assigned_to                                            String?             @db.Uuid
+  approval                                               Boolean             @default(false)
+  escalated                                              Boolean             @default(false)
+  resolved_staff                                         String?             @db.Uuid
+  department_id                                          String?             @db.Uuid
+  unit_id                                                String?             @db.Uuid
+  stage                                                  String              @default("Open")
+  routing                                                Json                @default("{}")
+  request_id                                             String?             @unique(map: "linked_service_item") @db.Uuid
+  block                                                  String?
+  membership_id                                          String?             @db.Uuid
+  booking_id                                             String?             @db.Uuid
+  dashboard_notices                                      dashboard_notices[]
+  work_handover                                          work_handover[]
+  booking_files                                          booking_files?      @relation(fields: [society, booking_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction, map: "booking_case")
+  memberships                                            memberships?        @relation(fields: [society, membership_id], references: [society, id], onDelete: NoAction, onUpdate: NoAction, map: "membership_case")
+  access_people_work_items_assigned_toToaccess_people    access_people?      @relation("work_items_assigned_toToaccess_people", fields: [assigned_to], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  resident_records                                       resident_records?   @relation(fields: [request_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  administrators                                         administrators?     @relation(fields: [resolved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  access_people_work_items_resolved_staffToaccess_people access_people?      @relation("work_items_resolved_staffToaccess_people", fields: [resolved_staff], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  societies                                              societies           @relation(fields: [society], references: [slug], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([society, booking_id], map: "booking_work", where: raw("((booking_id IS NOT NULL) AND (resolved_at IS NULL))"))
+  @@unique([society, membership_id], map: "membership_work", where: raw("((membership_id IS NOT NULL) AND (resolved_at IS NULL))"))
+  @@index([society, department_id, unit_id], map: "active_department_queue", where: raw("(resolved_at IS NULL)"))
+  @@index([society, module], map: "active_queue", where: raw("(resolved_at IS NULL)"))
+}

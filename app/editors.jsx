@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import { Trash2, Plus, ArrowUp, ArrowDown } from 'lucide-react'
 import { Field, Password, Form, Tag, Mark, Details, stamp } from './kit'
-import { modules, codes, options, days, states, brandColors, isApplication } from '../lib/catalog.mjs'
+import {
+  modules,
+  codes,
+  options,
+  days,
+  states,
+  brandColors,
+  isApplication,
+  applicationLink,
+} from '../lib/catalog.mjs'
 
 function Username() {
   return (
@@ -468,12 +477,13 @@ export function Editor({ ctx, kind, value: v }) {
         )}
       </>
     )
-    if (v.membership_id && !v.resolved_at)
+    const linked = applicationLink(v)
+    if (linked && !v.resolved_at)
       return (
         <div className="stack pad">
           {info}
-          <a className="btn dark" href={'#membership/' + v.membership_id}>
-            Review membership
+          <a className="btn dark" href={'#' + linked.route}>
+            {linked.label}
           </a>
         </div>
       )

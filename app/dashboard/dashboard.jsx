@@ -191,7 +191,7 @@ export function Dashboard({ ctx: parent }) {
   const drill = (m) => open('details', m.key === 'duesGroups' ? 'Outstanding dues' : m.label, m)
   const filter = (next) => change((current) => ({ ...current, ...next }))
   const href = (key) =>
-    key.startsWith('membership/')
+    key.startsWith('membership/') || key.startsWith('bookings/')
       ? '#' + key
       : '/' +
         society.slug +

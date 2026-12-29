@@ -1,12 +1,16 @@
 # SocietyManagment
 
-Modules 01 through 07 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards, interactive land plans, the property registry, membership and ownership on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 through 08 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards, interactive land plans, the property registry, membership, booking files and plot allotments on Next.js, Prisma and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
 Use Node 22.18 or later and an empty, dedicated PostgreSQL database. Install dependencies with `npm ci`. Copy `.env.example` to `.env.local` and supply the connection and a private initial platform password of at least 12 characters. Keep these out of source control. Run `npm run db:migrate`, then `npm run build && npm start`.
 
 On Vercel, use the Next.js preset and a production-scoped PostgreSQL connection. The build reads `DATABASE_URL` or a supported Postgres integration URL. Use `DATABASE_URL_DIRECT` for migrations if necessary. Set `PLATFORM_INITIAL_PASSWORD` as a sensitive production variable for the first installation only. The production build applies the schema transactionally after compilation. Other targets skip database setup and need their own database to run.
+
+The server uses Prisma Client with the PostgreSQL adapter and one pool per process. The Prisma models live in `prisma/schema.prisma`. New booking workflows use the model API. Existing numbered SQL statements run through Prisma with separate bound values and share the same transaction. Use `npm run db:validate` and `npm run db:generate` to check and regenerate the client. Installation also generates it automatically.
+
+Versioned SQL under `db/` remains authoritative for schema upgrades, including check constraints, partial indexes and existing data. The installer uses a dedicated PostgreSQL connection and a transaction lock. For a schema change, add the SQL to the installer, apply it to a disposable database, refresh the model with `prisma db pull`, then validate and generate. Avoid `db push` and schema resets on existing databases.
 
 First installation creates the platform principal, one FOECHS configuration, and six fictional work items. A later installation cannot reset credentials or recreate cases. Change the initial password from Settings. The FOECHS office has a randomly generated, undisclosed credential. The platform administrator can use **Administrators → Set password** to provide office access.
 
@@ -115,3 +119,15 @@ Existing owners retain their numbers and UUIDs. Earlier owners without a recorde
 ## Final project handover
 
 - Remind the project owner to configure the verified SMTP sender and test owner email recovery before handover. Use office-assisted recovery until then.
+
+## Booking, files and allotment
+
+Open **Booking & allotment** or visit `/#bookings` after signing in. FOECHS includes three sample templates and five sample files where the original fictional members are intact. Try **FO08-001** to follow a transfer and external ballot through to the allotment letter. **FO08-003** has a partial payment and an overdue installment.
+
+1. Choose **New plan**. Set the price and down payment in whole rupees, number of installments, interval in months, grace days and flat late charge. Uneven rupees go into the earliest installments. A late charge applies once per installment still unpaid after the last grace day, including the down payment.
+2. Choose **New booking**, select an approved member, enter a file reference and customize the terms or individual dates and amounts. The original agreement is retained independently of its template. Resubmit rejected applications with the same reference. Open a pending case from the work register or the dashboard to review it. Departmental approval steps apply when configured.
+3. Use **Record payment** after verifying receipt externally. Split payments are supported. The actual payment date determines the payer and any late charge. Receipt references are unique within each society. Only unpaid future installments can be rescheduled. A file transfer preserves all earlier holders and receipts. On a transfer date, newly entered payments use the most recent holder effective that day.
+4. **Allot plot** assigns a new plot or a matching registered vacant plot for that holder. Only manual decisions and results of external ballots are supported. For Excel import use the current template, preview up to 500 rows and check all ready rows before confirming. Leave address cells blank for existing plots. The server rechecks the selected rows in one transaction. The letter preserves the name, membership number and plot details at issuance. Use the browser print dialog to save a PDF. The plot awaits possession after allotment.
+5. Viewing requires Module 08. Booking and transfers also require membership access. Recording a payment requires booking edit and collections view and create permissions. Allotments require booking approval and property view and create permissions. Authorized dashboard viewers can open receipts from verified collections. File payments remain separate from property bill recovery and earned income. The portal records external payments and does not move money.
+
+The API is `/api/v1/bookings/<slug>/<office|staff>`. GET retrieves the register or one ledger with `?item=<id>`. POST requires the current version and one of `plan`, `archive`, `book`, `approve`, `reject`, `schedule`, `transfer`, `pay`, `allot`, `preview` or `import`.

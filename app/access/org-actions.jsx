@@ -11,7 +11,7 @@ import {
   levels,
   includesDept,
 } from '../../lib/org/options.mjs'
-import { codes, modules } from '../../lib/catalog.mjs'
+import { applicationLink, codes, modules } from '../../lib/catalog.mjs'
 import { dept, person, officer, activeTeams } from './organization'
 
 function Options({ label, items, empty, ...props }) {
@@ -406,6 +406,7 @@ function Intake({ ctx, p, form, op }) {
 }
 function Case({ ctx, p }) {
   const { open, can, data, save, actor } = ctx
+  const linked = applicationLink(p)
   const routing = p.routing
   const approval = routing.steps?.length > 0
   const allow = p.approve || p.reject
@@ -430,7 +431,7 @@ function Case({ ctx, p }) {
           <Line title={'Rs ' + routing.amount.toLocaleString()} sub="Requested amount" />
         )}
       </Panel>
-      {approval && !p.membership_id && (
+      {approval && !linked && (
         <Panel title="Approval path">
           {routing.steps.map((step, i) => {
             const decision = routing.decisions.find((d) => d.steps.includes(step))
@@ -455,12 +456,9 @@ function Case({ ctx, p }) {
           })}
         </Panel>
       )}
-      {p.membership_id && !p.resolved_at ? (
-        <a
-          className="btn dark"
-          href={(ctx.office ? '/' + data.society.slug : '') + '#membership/' + p.membership_id}
-        >
-          Review membership
+      {linked && !p.resolved_at ? (
+        <a className="btn dark" href={(ctx.office ? '/' + data.society.slug : '') + '#' + linked.route}>
+          {linked.label}
         </a>
       ) : p.resolved_at ? (
         <Line title={p.resolution} sub={stamp(p.resolved_at)} />

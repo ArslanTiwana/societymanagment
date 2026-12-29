@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Copy, Check, Trash2, Plus, KeyRound, Download } from 'lucide-react'
 import { Panel, Line, Field, Password, Form, Tag, Empty } from '../kit'
 import { State } from './views'
-import { codes, modules } from '../../lib/catalog.mjs'
+import { applicationLink, codes, modules } from '../../lib/catalog.mjs'
 import {
   labels,
   personnel,
@@ -888,15 +888,13 @@ export function Actions({ ctx, op, item: p }) {
         )}
       </div>
     )
-  if (op === 'task' && p.membership_id)
+  const linked = op === 'task' && applicationLink(p)
+  if (linked)
     return (
       <div className="stack pad">
         <h3>{p.title}</h3>
-        <a
-          className="btn dark"
-          href={(office ? '/' + data.society.slug : '') + '#membership/' + p.membership_id}
-        >
-          Review membership
+        <a className="btn dark" href={(office ? '/' + data.society.slug : '') + '#' + linked.route}>
+          {linked.label}
         </a>
       </div>
     )

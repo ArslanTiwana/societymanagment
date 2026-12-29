@@ -148,6 +148,13 @@ export function Detail({ ctx, p }) {
           )}
         </div>
       </div>
+      {r.bookings && data?.booking && (
+        <a className="rg-go" href={'#bookings/' + data.booking.id}>
+          <FileText size={18} />
+          Booking file · {data.booking.reference}
+          <ChevronRight size={15} />
+        </a>
+      )}
       {p.retired && (
         <div className="notice">Retired on {shortDate(p.retired)}. This record is kept for history.</div>
       )}

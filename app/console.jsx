@@ -1,4 +1,5 @@
 'use client'
+import { Bookings } from './bookings/bookings'
 import { Membership } from './membership/membership'
 import { ContactRound } from 'lucide-react'
 import { Registry } from './registry/registry'
@@ -28,6 +29,7 @@ import {
   ClipboardList,
   ShieldCheck,
   BookOpen,
+  Files,
   Check,
   X,
 } from 'lucide-react'
@@ -72,7 +74,11 @@ export function Login({ name, profile }) {
         society: name,
       })
       const target = name ? '/' + name : '/'
-      if (['#land', '#registry', '#dashboard', '#membership'].includes(location.hash.split('/')[0]))
+      if (
+        ['#land', '#registry', '#dashboard', '#membership', '#bookings'].includes(
+          location.hash.split('/')[0],
+        )
+      )
         location.reload()
       else location.replace(target)
     } catch (err) {
@@ -134,6 +140,7 @@ export function Login({ name, profile }) {
   )
 }
 const nav = {
+  bookings: ['Booking & allotment', Files, Bookings],
   membership: ['Membership & ownership', ContactRound, Membership],
   registry: ['Property registry', RegistryIcon, Registry],
   land: ['Land & master plan', PlanIcon, Land],
@@ -155,6 +162,7 @@ function SearchPanel({ ctx }) {
       .filter(
         ([k]) =>
           (root || k !== 'societies') &&
+          (k !== 'bookings' || data.society.modules['08'] === 'Enabled') &&
           (k !== 'membership' || data.society.modules['07'] === 'Enabled') &&
           (k !== 'registry' || data.society.modules['06'] === 'Enabled') &&
           (k !== 'land' || data.society.modules['05'] === 'Enabled') &&
@@ -193,6 +201,7 @@ export function Console({ initial }) {
   const page =
     Object.hasOwn(nav, key) &&
     (root || key !== 'societies') &&
+    (key !== 'bookings' || society.modules['08'] === 'Enabled') &&
     (key !== 'membership' || society.modules['07'] === 'Enabled') &&
     (key !== 'registry' || society.modules['06'] === 'Enabled') &&
     (key !== 'land' || society.modules['05'] === 'Enabled') &&
@@ -351,6 +360,7 @@ export function Console({ initial }) {
           {society.modules['05'] === 'Enabled' && item('land')}
           {society.modules['06'] === 'Enabled' && item('registry')}
           {society.modules['07'] === 'Enabled' && item('membership')}
+          {society.modules['08'] === 'Enabled' && item('bookings')}
           {root && item('societies')}
           <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
             <UsersRound size={19} />

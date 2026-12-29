@@ -1,4 +1,5 @@
 'use client'
+import { Bookings } from '../bookings/bookings'
 import { Membership } from '../membership/membership'
 import { Registry as PropertyRegistry } from '../registry/registry'
 import { Land } from '../land/land'
@@ -22,6 +23,7 @@ import {
   LogOut,
   Check,
   FileText,
+  Files,
   ContactRound,
   BriefcaseBusiness,
 } from 'lucide-react'
@@ -90,7 +92,8 @@ export function SignIn({ surface, slug, profile }) {
         )
       } else {
         await call(path + surface + '/login', fields)
-        location.replace('/' + slug + '/' + surface + (staff ? location.hash : ''))
+        if (staff && location.hash) location.reload()
+        else location.replace('/' + slug + '/' + surface)
       }
     } catch (e) {
       problem(e.message)
@@ -173,6 +176,7 @@ export function SignIn({ surface, slug, profile }) {
   )
 }
 const panels = {
+  bookings: ['Booking & allotment', Files, Bookings],
   membership: ['Membership & ownership', ContactRound, Membership],
   registry: ['Property registry', House, PropertyRegistry],
   land: ['Land & master plan', PlanIcon, Land],
@@ -219,6 +223,7 @@ export function Access({ initial, surface }) {
         ...(!office && society.modules['05'] === 'Enabled' && can(actor, '05:View') ? ['land'] : []),
         ...(!office && society.modules['06'] === 'Enabled' && can(actor, '06:View') ? ['registry'] : []),
         ...(!office && society.modules['07'] === 'Enabled' && can(actor, '07:View') ? ['membership'] : []),
+        ...(!office && society.modules['08'] === 'Enabled' && can(actor, '08:View') ? ['bookings'] : []),
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),
@@ -247,7 +252,7 @@ export function Access({ initial, surface }) {
       if (office && tab === 'owners' && id === 'numbering') {
         show({ op: 'numbers', title: 'Membership numbering', item: {} })
         history.replaceState(null, '', location.pathname + '#owners')
-      } else if (id && !resident && !['land', 'registry', 'membership'].includes(tab)) {
+      } else if (id && !resident && !['land', 'registry', 'membership', 'bookings'].includes(tab)) {
         const source =
           tab === 'work'
             ? [...data.work, ...(data.closed || [])]
@@ -535,7 +540,9 @@ export function Access({ initial, surface }) {
             )}
           <View
             ctx={ctx}
-            key={tab + property + (['land', 'registry', 'membership'].includes(tab) ? filter : '')}
+            key={
+              tab + property + (['land', 'registry', 'membership', 'bookings'].includes(tab) ? filter : '')
+            }
             title={title}
           />
         </main>
