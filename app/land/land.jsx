@@ -89,7 +89,17 @@ export function Land({ ctx: parent }) {
     const ctrl = new AbortController()
     request(path, null, ctrl.signal)
       .then((d) => {
-        if (!ctrl.signal.aborted) set(prepare(d))
+        if (!ctrl.signal.aborted) {
+          set(prepare(d))
+          if (parent.filter) {
+            const f = d.features.find((s) => s.property === parent.filter)
+            const parcel = d.parcels.find((p) => p.id === parent.filter)
+            if (f) focus({ shape: f.id })
+            else if (parcel) dialog({ name: 'Land record', item: parcel })
+            else if (d.rights.create && d.properties.some((p) => p.id === parent.filter))
+              focus({ kind: 'Plot', property: parent.filter })
+          }
+        }
       })
       .catch((e) => {
         if (!ctrl.signal.aborted) fail(e.message)
@@ -160,13 +170,7 @@ export function Land({ ctx: parent }) {
     hierarchy,
     form: { busy, cancel: close },
     palette: { ...colours, ...v?.palette },
-    registry: (id) =>
-      '/' +
-      society.slug +
-      '/' +
-      (staff ? 'staff?open=' + encodeURIComponent('properties/' + id) : 'accounts') +
-      '#properties/' +
-      id,
+    registry: (id) => '#registry/' + id,
   }
   const warning = (
     <div className="error" role="alert">

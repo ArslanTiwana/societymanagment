@@ -176,7 +176,7 @@ function FeaturePanel({ ctx, f, close, begin, focus }) {
           Open property <ArrowUpRight size={16} />
         </a>
       )}
-      {p && rights.location && (
+      {p && !p.unit && rights.location && (
         <button className="bare" onClick={() => ctx.open('Edit address', p)}>
           Edit address
         </button>

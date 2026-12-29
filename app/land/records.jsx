@@ -79,7 +79,7 @@ export function Register({ ctx, locations }) {
                 </td>
                 <td>
                   <div className="row wrap">
-                    {rights.location && (
+                    {rights.location && !p.unit && (
                       <button className="bare" onClick={() => ctx.open('Edit address', p)}>
                         Edit
                       </button>

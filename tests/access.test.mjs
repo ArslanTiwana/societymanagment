@@ -22,7 +22,7 @@ test('Account lifecycle and property isolation', async (t) => {
   }
   const office = use('office', root)
   const start = await office.get()
-  assert.equal(start.members.length, 12)
+  assert.equal(start.members.length, 13)
   assert.equal(start.employees.length, 3)
   const ownerId = (login) => start.members.find((p) => p.login === login).id
   const home = start.properties.find((p) => p.address.endsWith('House 86')),
@@ -106,7 +106,7 @@ test('Account lifecycle and property isolation', async (t) => {
     activeRenter.run('pay', { amount: 1, id: ownerBill.id, reference: 'Not assigned' }),
   )
   await activeRenter.run('pay', { amount: 1200, id: upper.id, reference: 'P-421' })
-  const claim = (await office.get()).payments[0]
+  const claim = (await office.get()).payments.find((p) => p.reference === 'P-421')
   assert.equal((await activeRenter.get()).records.find((r) => r.id === upper.id).paid, 0)
   await assert.rejects(() => first.run('reviewPayment', { decision: 'Approve', id: claim.id }))
   await office.run('reviewPayment', { decision: 'Approve', id: claim.id })
@@ -186,8 +186,8 @@ test('Account lifecycle and property isolation', async (t) => {
   assert.equal(left.work.find((r) => r.id === task.id).assigned_to, null)
   assert.equal(left.work.find((r) => r.id === approval.id).escalated, true)
   await install(db, undefined)
-  assert.equal((await office.get()).properties.length, 16)
-  assert.equal((await office.get()).members.length, 13)
+  assert.equal((await office.get()).properties.length, 21)
+  assert.equal((await office.get()).members.length, 14)
   await office.run('numbers', { prefix: 'MEM-', digits: 5, next_number: 18, step: 2 })
   await office.run('owner', { name: 'New Owner' })
   await office.run('owner', { name: 'Another Owner', login: 'MEM-00020' })

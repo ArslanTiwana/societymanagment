@@ -212,9 +212,12 @@ export function PropertyList({ ctx, title }) {
   return (
     <>
       <Head title={title}>
-        {can('02:Create') && (
-          <Add action={() => open('property', 'Link a property')} label="Link property" />
-        )}
+        {can('02:Create') &&
+          can('06:View') &&
+          can('06:Create') &&
+          data.society.modules['06'] === 'Enabled' && (
+            <Add action={() => open('property', 'Link a property')} label="Link property" />
+          )}
       </Head>
       <Panel>
         <Toolbar query={q} setQuery={search} placeholder="Search by address or owner" />

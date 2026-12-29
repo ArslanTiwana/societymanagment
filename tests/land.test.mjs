@@ -38,7 +38,7 @@ test('Land edits, confidential originals, address links, restricted roles and te
   const root = await signIn(db, credentials)
   const get = (b = null, q = {}) => land(db, 'foechs', 'office', root, q, b)
   let v = await get()
-  assert.equal(v.properties.length, 16)
+  assert.equal(v.properties.length, 21)
   assert.equal(v.features.filter((f) => f.property).length, 16)
   assert.equal(v.parcels.length, 4)
   const change = async (b) => {

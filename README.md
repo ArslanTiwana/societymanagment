@@ -1,6 +1,6 @@
 # SocietyManagment
 
-Modules 01 through 05 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards and interactive land plans on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 through 06 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards, interactive land plans and the property registry on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
@@ -86,6 +86,17 @@ Open **Land & master plan** or visit `/#land` after signing in. The FOECHS illus
 The API is `/api/v1/land/<slug>/<office|staff>`. GET returns the authorized map. The `file` and zero-based `part` query parameters retrieve a published document in authenticated chunks. POST accepts `feature`, `archive`, `parcel`, `location`, `rename`, `plan`, `palette`, `preferences` and the `begin`, `chunk`, `finish` upload sequence. Shared edits require the current map version. Back up the land tables including file chunks with the society database. There are no public document URLs.
 
 Staff require Module 05 View plus the applicable action permissions. **View land records** unlocks parcels and survey documents. **View land ownership** and **View land disputes** independently unlock sensitive data and associated files in addition to land record access. Registry links require separate property and account access.
+
+## Property registry
+
+The **Property registry** at `/#registry` lists current holdings and their status. Select a count, search by address, reference or owner, or filter by class, category, status and society levels. View a property to update its address, size, classification and occupancy. **Locate on map** and **Open property** connect both views. The map opens the drawing tool for an unmapped holding. Historical records retain prior addresses and land references.
+
+- **New building** creates a parent address. It adds no extra property to the dashboard. **Buildings → View units → Add unit** registers a separately owned flat, shop, office or portion. The property register and account switcher use the same holding ID. Update the building to move its current units together.
+- Register a rented portion of an existing house through the owner’s rental screen. The household still has a single property. **Charge** creates an individual society bill assigned to that property's primary owner or a linked renter. Existing payment and verification rules apply.
+- **Subdivide** and **Merge** require registry create, edit and approval access and an approval reference. Resolve inheritance, household access, active tenancies, unpaid charges, pending payments and open requests first. Matching ownership shares carry over. For different owners, enter the approved allocation among the existing owners. A merger of units must stay within the same building. Original boundaries are archived, and successors inherit links to the source land. Draw and verify the new outlines separately.
+- **History** and **Retired** retain previous holdings. Current counts exclude them, while earlier payments stay in the financial history. FOECHS samples include Olive Court, independently billed units and a subdivision of Plot 14 followed by an amalgamation of Plot 14B and Plot 15 into Plot 16.
+- **Import Excel** provides a society-specific template. Use the first sheet, one holding per row, up to 3,000 rows and 6 MB per workbook. Use existing memberships and building references. Enter unit labels under Address / Property. For a unit, leave other address levels blank to inherit the building address. For joint ownership use manual entry. The browser reads the workbook and sends rows for server validation. Only rows marked ready are confirmed and validated again in one transaction. Duplicate or invalid rows do not overwrite data. Export downloads the currently filtered records.
+- The API is `/api/v1/registry/<slug>/<office|staff>`. GET returns the scoped register or linked details with `?item=<id>`. POST accepts the current version and `property`, `building`, `occupancy`, `charge`, `split`, `merge`, `preview` or `import` as the operation. The server checks society and permissions for registry, owners, leases, land, account access and billing independently.
 
 ## Final project handover
 

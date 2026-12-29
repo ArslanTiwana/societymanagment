@@ -1,4 +1,6 @@
 'use client'
+import { Registry } from './registry/registry'
+import { House as RegistryIcon } from 'lucide-react'
 import { Land } from './land/land'
 import { Map as PlanIcon } from 'lucide-react'
 import { Dashboard } from './dashboard/dashboard'
@@ -68,7 +70,7 @@ export function Login({ name, profile }) {
         society: name,
       })
       const target = name ? '/' + name : '/'
-      if (['#land', '#dashboard'].includes(location.hash)) location.reload()
+      if (['#land', '#registry', '#dashboard'].includes(location.hash.split('/')[0])) location.reload()
       else location.replace(target)
     } catch (err) {
       setProblem(err.message)
@@ -129,6 +131,7 @@ export function Login({ name, profile }) {
   )
 }
 const nav = {
+  registry: ['Property registry', RegistryIcon, Registry],
   land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Administration', ChartNoAxesCombined, Dashboard],
   overview: ['Overview', LayoutDashboard, Overview],
@@ -148,6 +151,7 @@ function SearchPanel({ ctx }) {
       .filter(
         ([k]) =>
           (root || k !== 'societies') &&
+          (k !== 'registry' || data.society.modules['06'] === 'Enabled') &&
           (k !== 'land' || data.society.modules['05'] === 'Enabled') &&
           (k !== 'dashboard' || data.society.modules['04'] === 'Enabled'),
       )
@@ -184,6 +188,7 @@ export function Console({ initial }) {
   const page =
     Object.hasOwn(nav, key) &&
     (root || key !== 'societies') &&
+    (key !== 'registry' || society.modules['06'] === 'Enabled') &&
     (key !== 'land' || society.modules['05'] === 'Enabled') &&
     (key !== 'dashboard' || society.modules['04'] === 'Enabled')
       ? key
@@ -331,6 +336,7 @@ export function Console({ initial }) {
           {item('overview')}
           {society.modules['04'] === 'Enabled' && item('dashboard')}
           {society.modules['05'] === 'Enabled' && item('land')}
+          {society.modules['06'] === 'Enabled' && item('registry')}
           {root && item('societies')}
           <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
             <UsersRound size={19} />

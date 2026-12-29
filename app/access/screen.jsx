@@ -1,4 +1,5 @@
 'use client'
+import { Registry as PropertyRegistry } from '../registry/registry'
 import { Land } from '../land/land'
 import { Map as PlanIcon } from 'lucide-react'
 import { Dashboard } from '../dashboard/dashboard'
@@ -171,6 +172,7 @@ export function SignIn({ surface, slug, profile }) {
   )
 }
 const panels = {
+  registry: ['Property registry', House, PropertyRegistry],
   land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Work dashboard', LayoutDashboard, Dashboard],
   owners: ['Owners', UsersRound, Registry],
@@ -193,6 +195,7 @@ export function Access({ initial, surface }) {
     [page, setPage] = useState(''),
     [property, pick] = useState(''),
     [drawer, show] = useState(null)
+  const [filter, setFilter] = useState('')
   const [queueId, setQueue] = useState('')
   const [busy, wait] = useState(false),
     [error, problem] = useState(''),
@@ -212,6 +215,7 @@ export function Access({ initial, surface }) {
           ? ['dashboard']
           : []),
         ...(!office && society.modules['05'] === 'Enabled' && can(actor, '05:View') ? ['land'] : []),
+        ...(!office && society.modules['06'] === 'Enabled' && can(actor, '06:View') ? ['registry'] : []),
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),
@@ -231,7 +235,8 @@ export function Access({ initial, surface }) {
       setPage(tab)
       menu(false)
       show(null)
-      if (id && !resident) {
+      setFilter(id || '')
+      if (id && !resident && !['land', 'registry'].includes(tab)) {
         const source =
           tab === 'work'
             ? [...data.work, ...(data.closed || [])]
@@ -343,6 +348,7 @@ export function Access({ initial, surface }) {
       go('work')
     },
     pick,
+    filter,
     property: prop,
     open,
     go,
@@ -509,7 +515,11 @@ export function Access({ initial, surface }) {
               data.org.teams.some((d) => d.cover?.started && [d.head, d.cover.id].includes(actor.id))) && (
               <OrgAlerts ctx={ctx} />
             )}
-          <View ctx={ctx} key={tab + property} title={title} />
+          <View
+            ctx={ctx}
+            key={tab + property + (['land', 'registry'].includes(tab) ? filter : '')}
+            title={title}
+          />
         </main>
       </div>
       {drawer && (
