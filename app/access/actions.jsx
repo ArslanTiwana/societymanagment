@@ -1,3 +1,4 @@
+import { OrgAction } from './org-actions'
 import { useState } from 'react'
 import { Copy, Check, Trash2, Plus, KeyRound, Download } from 'lucide-react'
 import { Panel, Line, Field, Password, Form, Tag, Empty } from '../kit'
@@ -583,6 +584,7 @@ function NewRecord({ ctx, form }) {
       (k !== 'Booking' || data.society.features['39'].reservations),
   )
   const [kind, pick] = useState(choices[0])
+  const categories = data.categories.filter((r) => r.module === serviceModules[kind])
   if (!choices.length) return <Empty>No request types available.</Empty>
   return (
     <Form
@@ -606,6 +608,19 @@ function NewRecord({ ctx, form }) {
           ))}
         </select>
       </label>
+      {categories.length > 0 && (
+        <label className="field">
+          Service category
+          <select name="category" key={kind}>
+            <option value="">Route automatically</option>
+            {categories.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <Field name="title" label="Description" maxLength={150} />
       {['Booking', 'Home visit'].includes(kind) && (
         <Field label="Preferred date and time" type="datetime-local" name="date" />
@@ -638,6 +653,7 @@ export function Actions({ ctx, op, item: p }) {
       <input type="checkbox" name="identity" required />I verified the owner’s identity.
     </label>
   )
+  if (op.startsWith('org')) return <OrgAction ctx={ctx} op={op} item={p} />
   if (op === 'issued') return <Credentials item={p} close={close} />
   if (op === 'switch')
     return data.properties.map((r) => (
@@ -768,6 +784,16 @@ export function Actions({ ctx, op, item: p }) {
         <Tag>{p.kind}</Tag>
       </>
     )
+    const linked = data.work?.find((w) => w.request_id === p.id)
+    if (linked?.approval)
+      return (
+        <div className="stack pad">
+          {info}
+          <Button onClick={() => open('orgCase', 'Case #' + linked.id, linked)}>
+            View required approval
+          </Button>
+        </div>
+      )
     if (!can(serviceModules[p.kind] + ':Edit')) return <div className="stack pad">{info}</div>
     return (
       <Form {...form} label="Close request" onSave={() => save(op, { id: p.id })}>

@@ -151,3 +151,128 @@
     font-size: 0.89rem;
   }
 }
+
+.org-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.org-metrics button {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: 20px;
+  border-radius: 18px;
+  min-width: 0;
+}
+.org-metrics button:hover {
+  border-color: var(--accent);
+}
+.org-metrics svg,
+.org-callout > svg {
+  color: var(--accent);
+}
+.org-metrics strong {
+  display: block;
+  color: var(--heading);
+  font-size: 2rem;
+  letter-spacing: -0.06em;
+  margin-top: 12px;
+}
+.org-metrics small,
+.org-callout small {
+  display: block;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.org-callout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  background: var(--tint);
+  border-radius: 15px;
+}
+.org-callout .grow {
+  min-width: 150px;
+  flex: 1;
+}
+.org-tabs {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 var(--card-pad);
+  border-bottom: 1px solid var(--rule);
+  overflow-x: auto;
+}
+.org-tabs button {
+  flex-shrink: 0;
+  padding: 18px 0 14px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.org-tabs button[aria-pressed='true'] {
+  color: var(--heading);
+  border-color: var(--coral);
+  font-weight: 700;
+}
+.org-options {
+  display: grid;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--rule);
+}
+.org-help {
+  padding: 0 var(--card-pad) 20px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+@media (max-width: 1040px) {
+  .org-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .org-metrics button {
+    padding: 14px;
+  }
+  .org-metrics strong {
+    font-size: 1.6rem;
+    margin-top: 7px;
+  }
+  .org-metrics .between {
+    font-size: 0.84rem;
+  }
+  .org-tabs {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .org-tabs {
+    gap: 2px 12px;
+    flex-wrap: wrap;
+    padding-inline: 12px;
+  }
+  .org-tabs button {
+    font-size: 0.8rem;
+    padding-block: 13px 9px;
+  }
+  .org-metrics {
+    margin-bottom: 4px;
+  }
+  .org-tabs ~ .scroll td:has(> small),
+  .access-shell .scroll td:has(> b + small) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 14px;
+  }
+  .access-shell .scroll td:has(> b + small) small,
+  .org-tabs ~ .scroll td:has(> small) small {
+    grid-column: 2;
+  }
+  .access-shell .toolbar select {
+    max-width: 100%;
+  }
+}

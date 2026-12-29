@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   UsersRound,
+  Network,
   Plus,
   Search,
   Menu,
@@ -312,6 +313,16 @@ export function Console({ initial }) {
             <UsersRound size={19} />
             <span className="navlabel">Accounts &amp; access</span>
           </a>
+          {society.modules['03'] === 'Enabled' && (
+            <a
+              className="side-item"
+              title="Departments"
+              href={'/' + society.slug + '/accounts#departments'}
+            >
+              <Network size={19} />
+              <span className="navlabel">Departments</span>
+            </a>
+          )}
           {item('work')}
           <div className="divider" />
           <div className="navlabel-heading">Society</div>

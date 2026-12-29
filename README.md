@@ -1,6 +1,6 @@
 # SocietyManagment
 
-Modules 01 and 02 provide society configuration, household and staff accounts, and scoped permissions on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 through 03 provide society configuration, household and staff accounts, scoped permissions, departments and work routing on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
@@ -50,3 +50,15 @@ For FOECHS the first upgrade adds three fictional owners, four properties, one f
 - Owner email delivery needs a verified sender. Configure `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and the public `APP_ORIGIN` without a trailing slash, or use the Vercel production hostname. Keep the password in sensitive server settings. Use TLS on port 465 or STARTTLS on 587. Recovery links expire after 30 minutes, contain a single-use token and require explicit confirmation. Without a sender, use office-assisted password recovery.
 
 The access API uses `/api/v1/access/<slug>/<surface>` with surface `office`, `resident` or `staff`. GET returns an authorized workspace and version. POST to `/action` with the operation name in `op` and the current version. The resident and staff endpoints provide `/login` and `/logout`. The resident surface also provides `/recovery`. Agreement PDFs are limited to 2 MB and require a scoped authenticated download.
+
+## Departments and organization
+
+Open **Departments** from the main sidebar or use `/<slug>/accounts#departments` after signing in. Staff sign in at `/<slug>/staff`. FOECHS starts with eight sample departments, 16 subdepartments and 11 routing rules. The initial migration runs once per society. It retains the original cases and links existing open complaints, maintenance requests, home visits and facility bookings to the same work register.
+
+- A new society starts with one General department. Use **Choose templates** before customizing the structure. Selecting any of the 14 templates includes General Administration. Choose individual subdepartments, then set heads and assignments under **People**. The department head and supervisor positions require active work logins.
+- **Routing** supports selected categories, title or request type matches, and one default rule per module. Unmatched work uses the active default department. Work snapshots the category and required approval levels at intake. Changing a rule only affects future work. Use **Work assignments → New case** for explicit routing or an amount in whole rupees.
+- Staff need module permissions for the cases they work on. A department assignment alone gives no access to resident records. Available employees with the right subdepartment, optional specialties and module View and Edit permissions can receive automatic assignments. **Settings** controls workload statuses. A personal financial limit of zero initially allows nonfinancial approvals only.
+- **Appoint acting head** grants temporary powers on the start date. Appointments run through the planned last day in Pakistan time and extend until the permanent head uses **Return to duty** on their staff portal. The next portal request processes calendar changes and in-app notices. The first authorized decision for an approval step wins. Suspended or departed officers cannot act. Handover and assignment histories are preserved.
+- **Prepare for archive** redirects future work while existing work stays with the original department. Resolve all outstanding cases and complete any cover before assigning replacements and moving or retiring each subdepartment.
+- The versioned access API includes an `org` section for office and staff sessions. Use `orgSetup`, `orgDepartment`, `orgUnit`, `orgStaff`, `orgRule`, `orgPolicy`, `orgCover`, `orgCancelCover`, `orgReturn`, `orgAbsence`, `orgSubmit`, `orgClaim`, `orgProgress`, `orgDecide`, `orgRead`, `orgPrepare`, `orgResume` and `orgArchive` on the access action endpoint. Decisions require the current zero-based step index and a note. The server rejects stale versions and already closed work.
+

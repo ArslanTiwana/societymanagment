@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
+  Network,
   ArrowLeft,
   PanelLeft,
   UserRound,
@@ -20,18 +21,8 @@ import {
 } from 'lucide-react'
 import { Mark, theme, Field, Password, Drawer, Tag } from '../kit'
 import { labels, can } from '../../lib/access/policy.mjs'
-import {
-  Registry,
-  PropertyList,
-  Tasks,
-  Roles,
-  Log,
-  Requests,
-  Home,
-  Household,
-  Activity,
-  Profile,
-} from './views'
+import { Registry, PropertyList, Roles, Log, Requests, Home, Household, Activity, Profile } from './views'
+import { Organization, OrgAlerts, WorkQueue } from './organization'
 import { Actions } from './actions'
 
 async function call(path, body) {
@@ -181,7 +172,8 @@ const panels = {
   households: ['Family & renters', ContactRound, Registry],
   employees: ['Employees', BriefcaseBusiness, Registry],
   roles: ['Roles & permissions', ShieldCheck, Roles],
-  work: ['Work assignments', ClipboardList, Tasks],
+  departments: ['Departments', Network, Organization],
+  work: ['Work assignments', ClipboardList, WorkQueue],
   requests: ['Resident requests', ContactRound, Requests],
   audit: ['Account log', History, Log],
   home: ['My property', House, Home],
@@ -195,6 +187,7 @@ export function Access({ initial, surface }) {
     [page, setPage] = useState(''),
     [property, pick] = useState(''),
     [drawer, show] = useState(null)
+  const [queueId, setQueue] = useState('')
   const [busy, wait] = useState(false),
     [error, problem] = useState(''),
     [notice, toast] = useState(''),
@@ -212,7 +205,8 @@ export function Access({ initial, surface }) {
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),
-        ...(enabled ? ['work'] : []),
+        ...(enabled || data.org ? ['work'] : []),
+        ...(data.org?.browse ? ['departments'] : []),
         ...(enabled && (office || data.requests.length || data.payments.length) ? ['requests'] : []),
         ...(review && enabled ? ['audit'] : []),
         ...(!office ? ['profile'] : []),
@@ -222,6 +216,7 @@ export function Access({ initial, surface }) {
   const path = '/api/v1/access/' + society.slug + '/' + surface
   useEffect(() => {
     const read = () => {
+      if (location.hash !== '#work') setQueue('')
       setPage(location.hash.slice(1))
       menu(false)
       show(null)
@@ -306,6 +301,11 @@ export function Access({ initial, surface }) {
     data,
     actor,
     tab,
+    queueId,
+    queue: (id) => {
+      setQueue(id)
+      go('work')
+    },
     pick,
     property: prop,
     open,
@@ -430,7 +430,13 @@ export function Access({ initial, surface }) {
               <Menu size={21} />
             </button>
             <b className="access-caption">
-              {office ? 'Accounts & access' : resident ? 'Resident portal' : 'Staff portal'}
+              {tab === 'departments'
+                ? 'Organization'
+                : office
+                  ? 'Accounts & access'
+                  : resident
+                    ? 'Resident portal'
+                    : 'Staff portal'}
             </b>
             <div className="spacer" />
             {resident && prop ? (
@@ -462,6 +468,7 @@ export function Access({ initial, surface }) {
               Account management is off. The basic employee register remains available.
             </div>
           )}
+          {data.org && <OrgAlerts ctx={ctx} />}
           <View ctx={ctx} key={tab + property} title={title} />
         </main>
       </div>
