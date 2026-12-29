@@ -1,4 +1,6 @@
 'use client'
+import { Dashboard } from './dashboard/dashboard'
+import { ChartNoAxesCombined } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
@@ -63,7 +65,9 @@ export function Login({ name, profile }) {
         ...Object.fromEntries(new FormData(e.currentTarget)),
         society: name,
       })
-      location.replace(name ? '/' + name : '/')
+      const target = name ? '/' + name : '/'
+      if (location.hash === '#dashboard') location.reload()
+      else location.replace(target)
     } catch (err) {
       setProblem(err.message)
       setBusy(false)
@@ -123,6 +127,7 @@ export function Login({ name, profile }) {
   )
 }
 const nav = {
+  dashboard: ['Administration', ChartNoAxesCombined, Dashboard],
   overview: ['Overview', LayoutDashboard, Overview],
   societies: ['Societies', Building2, Directory],
   work: ['Work register', ClipboardList, Queue],
@@ -137,7 +142,10 @@ function SearchPanel({ ctx }) {
   const { data, go, open, select, root } = ctx
   const results = [
     ...Object.entries(nav)
-      .filter(([k]) => root || k !== 'societies')
+      .filter(
+        ([k]) =>
+          (root || k !== 'societies') && (k !== 'dashboard' || data.society.modules['04'] === 'Enabled'),
+      )
       .map(([k, [title]]) => [title, 'Page', () => go(k)]),
     ...data.directory.map((s) => [s.name + ' · ' + s.city, 'Society', () => select(s.slug)]),
     ...data.work.map((w) => [w.title, 'Case #' + w.id, () => open('case', w)]),
@@ -168,12 +176,19 @@ export function Console({ initial }) {
   const { actor, society, platform, work } = data,
     root = !actor.society
   const [key, filter = ''] = route.split('/')
-  const page = Object.hasOwn(nav, key) && (root || key !== 'societies') ? key : 'overview'
+  const page =
+    Object.hasOwn(nav, key) &&
+    (root || key !== 'societies') &&
+    (key !== 'dashboard' || society.modules['04'] === 'Enabled')
+      ? key
+      : 'overview'
   const [heading, , Body] = nav[page]
   const pending = work.filter((w) => !w.resolved_at)
   useEffect(() => {
     const read = () => {
-      setRoute(location.hash.slice(1) || 'overview')
+      setRoute(
+        location.hash.slice(1) || (!root && society.modules['04'] === 'Enabled' ? 'dashboard' : 'overview'),
+      )
       setDrawer(null)
       setError('')
       setMobile(false)
@@ -308,6 +323,7 @@ export function Console({ initial }) {
         </div>
         <nav className="navlist">
           {item('overview')}
+          {society.modules['04'] === 'Enabled' && item('dashboard')}
           {root && item('societies')}
           <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
             <UsersRound size={19} />
@@ -453,3 +469,4 @@ export function Console({ initial }) {
     </div>
   )
 }
+

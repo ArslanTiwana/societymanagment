@@ -68,7 +68,7 @@ test('Tenant setup, real intake, claims, approval authority, leave, archives and
   const before = await get()
   const { teams, directory } = before.org
   assert.equal(teams.length, 8)
-  assert.equal(before.work.length, 9)
+  assert.equal(before.work.length, 20)
   assert(before.work.every((w) => w.department_id))
   const [general, registry, engineering, maintenance, security, service, water] = teams
   const sara = directory.find((p) => p.login === 'EMP-001'),

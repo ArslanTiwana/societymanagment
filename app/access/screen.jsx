@@ -1,4 +1,6 @@
 'use client'
+import { Dashboard } from '../dashboard/dashboard'
+import { LayoutDashboard } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
@@ -167,6 +169,7 @@ export function SignIn({ surface, slug, profile }) {
   )
 }
 const panels = {
+  dashboard: ['Work dashboard', LayoutDashboard, Dashboard],
   owners: ['Owners', UsersRound, Registry],
   properties: ['Property access', House, PropertyList],
   households: ['Family & renters', ContactRound, Registry],
@@ -202,6 +205,9 @@ export function Access({ initial, surface }) {
   const pages = resident
     ? ['home', ...(owner ? ['family', 'rentals'] : []), 'activity', 'profile']
     : [
+        ...(!office && society.modules['04'] === 'Enabled' && actor.overrides?.['04:View'] !== false
+          ? ['dashboard']
+          : []),
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),
@@ -217,9 +223,35 @@ export function Access({ initial, surface }) {
   useEffect(() => {
     const read = () => {
       if (location.hash !== '#work') setQueue('')
-      setPage(location.hash.slice(1))
+      const [tab, id] = location.hash.slice(1).split('/')
+      setPage(tab)
       menu(false)
       show(null)
+      if (id && !resident) {
+        const source =
+          tab === 'work'
+            ? [...data.work, ...(data.closed || [])]
+            : tab === 'requests'
+              ? data.payments
+              : tab === 'employees'
+                ? data.employees
+                : tab === 'properties'
+                  ? data.properties
+                  : data.members
+        const item = source?.find((row) => String(row.id) === id)
+        if (item) {
+          const [op, title] =
+            tab === 'work'
+              ? [data.org ? 'orgCase' : 'task', 'Case #' + id]
+              : tab === 'requests'
+                ? ['reviewPayment', 'Payment details']
+                : tab === 'properties'
+                  ? ['holding', 'Property access']
+                  : ['person', item.name]
+          show({ op, title, item })
+        }
+        history.replaceState(null, '', location.pathname + '#' + tab)
+      }
       problem('')
       window.scrollTo(0, 0)
     }
@@ -468,7 +500,11 @@ export function Access({ initial, surface }) {
               Account management is off. The basic employee register remains available.
             </div>
           )}
-          {data.org && <OrgAlerts ctx={ctx} />}
+          {data.org &&
+            (tab !== 'dashboard' ||
+              data.org.teams.some((d) => d.cover?.started && [d.head, d.cover.id].includes(actor.id))) && (
+              <OrgAlerts ctx={ctx} />
+            )}
           <View ctx={ctx} key={tab + property} title={title} />
         </main>
       </div>

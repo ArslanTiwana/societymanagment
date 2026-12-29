@@ -1,3 +1,5 @@
+import { dashboard } from '../../../../lib/dashboard/service.mjs'
+import { slug } from '../../../../lib/validation.mjs'
 import { accessApi } from '../../../../lib/access/api.mjs'
 import { cookies } from 'next/headers'
 import { database, signIn, signOut, sessionCookie } from '../../../../lib/data.mjs'
@@ -14,6 +16,23 @@ async function route(req, ctx) {
     if (path.startsWith('access/')) return await accessApi(req, path.split('/'), jar)
     const token = jar.get(sessionCookie)?.value
     const db = database()
+    if (path.startsWith('dashboard/')) {
+      const [, name, surface, ...extra] = path.split('/')
+      if (extra.length || !['GET', 'POST'].includes(req.method))
+        return json({ error: 'Unknown operation.' }, 404)
+      const auth = surface === 'staff' ? jar.get('access_staff')?.value : token
+      if (!auth) return json({ error: 'Sign in to continue.' }, 401)
+      return json(
+        await dashboard(
+          db,
+          slug(name),
+          surface,
+          auth,
+          Object.fromEntries(new URL(req.url).searchParams),
+          req.method === 'POST' ? await body(req) : null,
+        ),
+      )
+    }
     if (req.method === 'GET') {
       if (path !== 'workspace') return json({ error: 'Unknown endpoint.' }, 404)
       return json(await workspace(db, token, new URL(req.url).searchParams.get('society')))

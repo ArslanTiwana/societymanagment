@@ -22,10 +22,11 @@ test('Account lifecycle and property isolation', async (t) => {
   }
   const office = use('office', root)
   const start = await office.get()
-  assert.equal(start.members.length, 6)
+  assert.equal(start.members.length, 12)
   assert.equal(start.employees.length, 3)
   const ownerId = (login) => start.members.find((p) => p.login === login).id
-  const [home, plot] = start.properties
+  const home = start.properties.find((p) => p.address.endsWith('House 86')),
+    plot = start.properties.find((p) => p.address.endsWith('Plot 127'))
   const login = async ({ login, secret }, surface = 'resident') =>
     use(surface, await openSession(db, slug, surface, { username: login, password: secret }))
   const reset = (id) => office.run('reset', { id, identity: true })
@@ -159,14 +160,14 @@ test('Account lifecycle and property isolation', async (t) => {
   const worker = await login(employeeCred, 'staff')
   const workerData = await worker.get()
   assert.equal(workerData.members.length, 0)
-  assert(workerData.work.every((r) => r.module === '26'))
+  assert(workerData.work.every((r) => ['26', '27'].includes(r.module)))
   await assert.rejects(() => worker.run('role', { name: 'Private', permissions: ['Manage staff'] }))
   await assert.rejects(() => worker.run('owner', { name: 'A' }))
   const reviewer = start.employees.find((p) => p.login === 'EMP-001')
   const manager = await login(await reset(reviewer.id), 'staff')
   assert.equal((await manager.get()).review, false)
   await assert.rejects(() => manager.run('reset', { id: reviewer.id }))
-  const task = workerData.work[0]
+  const task = workerData.work.find((r) => r.module === '26')
   await office.run('assignTask', { id: task.id, assignee: emp.id })
   await office.run('privileges', {
     id: emp.id,
@@ -185,8 +186,8 @@ test('Account lifecycle and property isolation', async (t) => {
   assert.equal(left.work.find((r) => r.id === task.id).assigned_to, null)
   assert.equal(left.work.find((r) => r.id === approval.id).escalated, true)
   await install(db, undefined)
-  assert.equal((await office.get()).properties.length, 4)
-  assert.equal((await office.get()).members.length, 7)
+  assert.equal((await office.get()).properties.length, 16)
+  assert.equal((await office.get()).members.length, 13)
   await office.run('numbers', { prefix: 'MEM-', digits: 5, next_number: 18, step: 2 })
   await office.run('owner', { name: 'New Owner' })
   await office.run('owner', { name: 'Another Owner', login: 'MEM-00020' })
@@ -244,6 +245,8 @@ test('Account lifecycle and property isolation', async (t) => {
     ['Suspended', 'Permissions changed', 'Created'],
   )
   assert.deepEqual(Object.keys((await original.get()).log[0]).sort(), ['actor', 'at', 'event', 'login'])
+  const hr = (await original.get()).work.find((w) => w.module === '32')
+  await original.run('orgDecide', { id: hr.id, index: 0, decision: 'Approve', note: 'Reviewed' })
   const ver = await one(db, "SELECT revision FROM societies WHERE slug='foechs'")
   await mutate(db, root, 'societies/foechs/modules', {
     revision: ver.revision,

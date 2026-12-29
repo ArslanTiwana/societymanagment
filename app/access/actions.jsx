@@ -747,7 +747,7 @@ export function Actions({ ctx, op, item: p }) {
         <small>
           {p.address} · {p.creator}
         </small>
-        <Line title="Reference" sub={p.reference}>
+        <Line title="Reference" sub={p.reference + ' · Paid ' + p.paid_on}>
           <Tag>{p.status}</Tag>
         </Line>
       </>
@@ -824,6 +824,12 @@ export function Actions({ ctx, op, item: p }) {
           max={p.charge - p.paid}
           defaultValue={p.charge - p.paid}
           name="amount"
+        />
+        <Field
+          label="Actual payment date"
+          type="date"
+          name="paidOn"
+          max={new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Karachi' }).format(new Date())}
         />
         <Field label="Receipt or transfer reference" maxLength={80} name="reference" />
       </Form>

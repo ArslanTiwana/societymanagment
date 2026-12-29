@@ -1,6 +1,6 @@
 # SocietyManagment
 
-Modules 01 through 03 provide society configuration, household and staff accounts, scoped permissions, departments and work routing on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 through 04 provide society configuration, household and staff accounts, scoped permissions, departments, work routing and role-based dashboards on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
@@ -61,4 +61,15 @@ Open **Departments** from the main sidebar or use `/<slug>/accounts#departments`
 - **Appoint acting head** grants temporary powers on the start date. Appointments run through the planned last day in Pakistan time and extend until the permanent head uses **Return to duty** on their staff portal. The next portal request processes calendar changes and in-app notices. The first authorized decision for an approval step wins. Suspended or departed officers cannot act. Handover and assignment histories are preserved.
 - **Prepare for archive** redirects future work while existing work stays with the original department. Resolve all outstanding cases and complete any cover before assigning replacements and moving or retiring each subdepartment.
 - The versioned access API includes an `org` section for office and staff sessions. Use `orgSetup`, `orgDepartment`, `orgUnit`, `orgStaff`, `orgRule`, `orgPolicy`, `orgCover`, `orgCancelCover`, `orgReturn`, `orgAbsence`, `orgSubmit`, `orgClaim`, `orgProgress`, `orgDecide`, `orgRead`, `orgPrepare`, `orgResume` and `orgArchive` on the access action endpoint. Decisions require the current zero-based step index and a note. The server rejects stale versions and already closed work.
+
+
+## Administration dashboard
+
+Sign in at the platform root and open **Administration** or visit `/#dashboard`. The Society Super Admin sees the society dashboard after sign-in. Employees use **Work dashboard** in the staff portal. The existing configuration overview remains accessible. Dashboard access requires an enabled Module 04, an office or employee session, and no explicit denial of dashboard viewing. Every source checks its own module and effective permissions. Preferences are specific to the work identity and society. New widgets append after the saved ones. Critical alerts stay visible independently.
+
+- Financial activity defaults to the current month through today in Pakistan time. The comparison graph uses matching elapsed days in the months ending at the cutoff. Outstanding dues, cash, bank and vendor balances include earlier activity. Amounts paid before dated receipts were introduced reduce balances without creating a new collection. A joint balance is grouped under its primary owner. Account and financial summaries are society-wide. Block filters apply to property, billing, collections and work.
+- Click a measure to inspect its source records. **Explore dues** groups unpaid balances ten ways. Entering a payment submits it to the existing office verification queue. The actual payment date determines the period after verification. No money moves in the portal.
+- **Property register** opens classification, completion and occupied portion counts for linked properties. The infrastructure form accepts manual percentages or completed and planned units. Only a signed-in Society Super Admin can change the nine weights. Empty readings are excluded with a warning. The financial entry form records dated reporting figures. These inputs will be connected to the full land, building, asset, budget and accounting modules in their respective releases.
+- The one-time FOECHS migration adds six fictional owners with no login, twelve properties, six months of sample bills and payments, dated reporting entries, work cases, infrastructure readings and a sample outage linked to a case. The FOECHS figures are examples for testing. Other societies receive no sample data.
+- The dashboard API is `/api/v1/dashboard/<slug>/<office|staff>`. GET accepts `from`, `to`, `block` and optionally `metric`, `search`, `page`, `group` and `level` for a filtered list. POST accepts `layout`, `readings`, `property`, `entry`, `receipt`, `recovery`, `alert` and `closeAlert` in the `op` field. Layouts, progress and the workspace each use their own version for conflict detection.
 

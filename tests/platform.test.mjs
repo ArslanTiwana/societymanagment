@@ -14,7 +14,7 @@ test('Isolated offices and scoped platform operations', async (t) => {
   t.after(close)
   const admin = await signIn(db, credentials)
   const initial = await workspace(db, admin)
-  assert.equal(initial.work.filter((w) => !w.request_id).length, 6)
+  assert.equal(initial.work.filter((w) => !w.request_id && !w.snapshots.sample).length, 6)
   assert.equal(initial.work.filter((w) => w.request_id).length, 3)
   assert.equal(initial.directory[0].enabled, 40)
   assert.equal(await install(db, secret()), false)
