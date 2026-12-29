@@ -1,6 +1,6 @@
 # SocietyManagment
 
-Modules 01 through 04 provide society configuration, household and staff accounts, scoped permissions, departments, work routing and role-based dashboards on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
+Modules 01 through 05 provide society configuration, household and staff accounts, scoped permissions, departments, work routing, role-based dashboards and interactive land plans on Next.js and PostgreSQL. The platform administrator signs in at `/`. Each office has an independent sign-in at `/<society-path>`. The first office is FOECHS, main scheme.
 
 ## Installation
 
@@ -73,3 +73,20 @@ Sign in at the platform root and open **Administration** or visit `/#dashboard`.
 - The one-time FOECHS migration adds six fictional owners with no login, twelve properties, six months of sample bills and payments, dated reporting entries, work cases, infrastructure readings and a sample outage linked to a case. The FOECHS figures are examples for testing. Other societies receive no sample data.
 - The dashboard API is `/api/v1/dashboard/<slug>/<office|staff>`. GET accepts `from`, `to`, `block` and optionally `metric`, `search`, `page`, `group` and `level` for a filtered list. POST accepts `layout`, `readings`, `property`, `entry`, `receipt`, `recovery`, `alert` and `closeAlert` in the `op` field. Layouts, progress and the workspace each use their own version for conflict detection.
 
+
+## Land and master plan
+
+Open **Land & master plan** or visit `/#land` after signing in. The FOECHS illustration uses local drawing coordinates. Its fictional shapes and four land records are seeded once. The numbers and status colours come from linked properties. Building symbols indicate completion and do not represent surveyed footprints.
+
+1. Choose **Upload plan** for a PDF, PNG, JPEG or WebP original up to 32 MB. A new upload preserves all previous files. Pick a page, choose **Align on map**, move the plan, adjust scale and rotation, then choose **Use this plan**. **Compare plan** keeps the original in view. Check alignment against known landmarks. No survey coordinates are inferred.
+2. **Draw** a plot, road, park, boundary, water feature, facility, zone, label or original parcel. While drawing, use the trace control to see the original clearly. Drag a vertex or drag the entire feature. Use small dots to insert vertices and select a corner to remove it. Finish to save. An unlinked plot can be connected to a registered property later. Archive removes only the outline. Select a linked outline to open permitted records.
+3. **Layers** controls appearance, visibility, building symbols and overlay opacity. Save personal settings for this society. Super admins can change the shared status colours. **Locations** supports individual addresses, bulk renaming within a parent and an ordered hierarchy ending in Property. Removing a level retains its values for later restoration. Conflicting addresses cancel the whole change.
+4. **Land records** links original Mouza, Khasra, Khewat and Khatooni entries to developed properties in either direction. Acquisition, dated owner shares, disputes and restricted originals stay with the land record.
+
+The API is `/api/v1/land/<slug>/<office|staff>`. GET returns the authorized map. The `file` and zero-based `part` query parameters retrieve a published document in authenticated chunks. POST accepts `feature`, `archive`, `parcel`, `location`, `rename`, `plan`, `palette`, `preferences` and the `begin`, `chunk`, `finish` upload sequence. Shared edits require the current map version. Back up the land tables including file chunks with the society database. There are no public document URLs.
+
+Staff require Module 05 View plus the applicable action permissions. **View land records** unlocks parcels and survey documents. **View land ownership** and **View land disputes** independently unlock sensitive data and associated files in addition to land record access. Registry links require separate property and account access.
+
+## Final project handover
+
+- Remind the project owner to configure the verified SMTP sender and test owner email recovery before handover. Use office-assisted recovery until then.

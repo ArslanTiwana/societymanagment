@@ -79,6 +79,13 @@ function ShareForm({ ctx, item, op, form }) {
     ctx.save(op, {
       ...fields,
       mode,
+      ...(creating
+        ? {
+            location: Object.fromEntries(
+              ctx.data.levels.map((k, i) => [k, k === 'Property' ? fields.address : fields['loc_' + i]]),
+            ),
+          }
+        : {}),
       property: item.id,
       holder: known ? fields.holder : rows[primary].id,
       shares: rows.map((r) => ({ id: r.id, share: Math.round(Number(r.share) * 100) })),
@@ -86,12 +93,18 @@ function ShareForm({ ctx, item, op, form }) {
   return (
     <Form {...form} onSave={make} label={creating ? 'Link property' : 'Complete handover'}>
       {creating ? (
-        <Field
-          label="Property address"
-          name="address"
-          maxLength={150}
-          placeholder="Block, street and property number"
-        />
+        <>
+          {ctx.data.levels.map((k, i) => (
+            <Field
+              key={k}
+              label={k === 'Property' ? 'Property address' : k}
+              name={k === 'Property' ? 'address' : 'loc_' + i}
+              maxLength={100}
+              required={k === 'Property'}
+              placeholder={k === 'Property' ? 'House 86' : ''}
+            />
+          ))}
+        </>
       ) : (
         <h3>{item.address}</h3>
       )}

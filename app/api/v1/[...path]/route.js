@@ -1,3 +1,4 @@
+import { land } from '../../../../lib/land/service.mjs'
 import { dashboard } from '../../../../lib/dashboard/service.mjs'
 import { slug } from '../../../../lib/validation.mjs'
 import { accessApi } from '../../../../lib/access/api.mjs'
@@ -16,6 +17,23 @@ async function route(req, ctx) {
     if (path.startsWith('access/')) return await accessApi(req, path.split('/'), jar)
     const token = jar.get(sessionCookie)?.value
     const db = database()
+    if (path.startsWith('land/')) {
+      const [, name, surface, ...extra] = path.split('/')
+      if (extra.length || !['GET', 'POST'].includes(req.method))
+        return json({ error: 'Unknown operation.' }, 404)
+      const auth = surface === 'staff' ? jar.get('access_staff')?.value : token
+      if (!auth) return json({ error: 'Sign in to continue.' }, 401)
+      return json(
+        await land(
+          db,
+          slug(name),
+          surface,
+          auth,
+          Object.fromEntries(new URL(req.url).searchParams),
+          req.method === 'POST' ? await body(req, 1180000) : null,
+        ),
+      )
+    }
     if (path.startsWith('dashboard/')) {
       const [, name, surface, ...extra] = path.split('/')
       if (extra.length || !['GET', 'POST'].includes(req.method))

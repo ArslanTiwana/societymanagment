@@ -1,4 +1,6 @@
 'use client'
+import { Land } from '../land/land'
+import { Map as PlanIcon } from 'lucide-react'
 import { Dashboard } from '../dashboard/dashboard'
 import { LayoutDashboard } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -169,6 +171,7 @@ export function SignIn({ surface, slug, profile }) {
   )
 }
 const panels = {
+  land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Work dashboard', LayoutDashboard, Dashboard],
   owners: ['Owners', UsersRound, Registry],
   properties: ['Property access', House, PropertyList],
@@ -208,6 +211,7 @@ export function Access({ initial, surface }) {
         ...(!office && society.modules['04'] === 'Enabled' && actor.overrides?.['04:View'] !== false
           ? ['dashboard']
           : []),
+        ...(!office && society.modules['05'] === 'Enabled' && can(actor, '05:View') ? ['land'] : []),
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
         ...(office && enabled ? ['roles'] : []),

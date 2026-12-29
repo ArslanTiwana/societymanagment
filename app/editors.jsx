@@ -186,7 +186,11 @@ function RuleForm({ ctx, id }) {
       )}
       {id === 'properties' && (
         <>
-          {multi('levels', 'Address hierarchy', 'Enter one level per line, from largest to smallest.')}
+          {multi(
+            'levels',
+            'Address hierarchy',
+            'Enter one level per line, starting with a capital letter. End with Property.',
+          )}
           {multi('categories', 'Property categories')}
           {multi('sizes', 'Property sizes')}
           {multi('classes', 'Classifications')}

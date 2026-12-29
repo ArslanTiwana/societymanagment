@@ -202,15 +202,6 @@ function Property({ ctx, p, form }) {
           defaultValue={f.type || ''}
         />
         <Field label="Size" name="size" required={false} defaultValue={f.size} />
-        {['Phase', 'Sector', 'Block'].map((k) => (
-          <Field
-            key={k}
-            name={k.toLowerCase()}
-            required={false}
-            label={k}
-            defaultValue={f[k.toLowerCase()]}
-          />
-        ))}
         <Field label="Portions" name="portions" type="number" min="1" defaultValue={f.portions || 1} />
         <Field
           label="Occupied portions"

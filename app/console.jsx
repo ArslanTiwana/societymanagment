@@ -1,4 +1,6 @@
 'use client'
+import { Land } from './land/land'
+import { Map as PlanIcon } from 'lucide-react'
 import { Dashboard } from './dashboard/dashboard'
 import { ChartNoAxesCombined } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -66,7 +68,7 @@ export function Login({ name, profile }) {
         society: name,
       })
       const target = name ? '/' + name : '/'
-      if (location.hash === '#dashboard') location.reload()
+      if (['#land', '#dashboard'].includes(location.hash)) location.reload()
       else location.replace(target)
     } catch (err) {
       setProblem(err.message)
@@ -127,6 +129,7 @@ export function Login({ name, profile }) {
   )
 }
 const nav = {
+  land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Administration', ChartNoAxesCombined, Dashboard],
   overview: ['Overview', LayoutDashboard, Overview],
   societies: ['Societies', Building2, Directory],
@@ -144,7 +147,9 @@ function SearchPanel({ ctx }) {
     ...Object.entries(nav)
       .filter(
         ([k]) =>
-          (root || k !== 'societies') && (k !== 'dashboard' || data.society.modules['04'] === 'Enabled'),
+          (root || k !== 'societies') &&
+          (k !== 'land' || data.society.modules['05'] === 'Enabled') &&
+          (k !== 'dashboard' || data.society.modules['04'] === 'Enabled'),
       )
       .map(([k, [title]]) => [title, 'Page', () => go(k)]),
     ...data.directory.map((s) => [s.name + ' · ' + s.city, 'Society', () => select(s.slug)]),
@@ -179,6 +184,7 @@ export function Console({ initial }) {
   const page =
     Object.hasOwn(nav, key) &&
     (root || key !== 'societies') &&
+    (key !== 'land' || society.modules['05'] === 'Enabled') &&
     (key !== 'dashboard' || society.modules['04'] === 'Enabled')
       ? key
       : 'overview'
@@ -324,6 +330,7 @@ export function Console({ initial }) {
         <nav className="navlist">
           {item('overview')}
           {society.modules['04'] === 'Enabled' && item('dashboard')}
+          {society.modules['05'] === 'Enabled' && item('land')}
           {root && item('societies')}
           <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
             <UsersRound size={19} />
@@ -469,4 +476,3 @@ export function Console({ initial }) {
     </div>
   )
 }
-

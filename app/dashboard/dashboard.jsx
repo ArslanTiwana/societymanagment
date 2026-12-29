@@ -36,7 +36,7 @@ function Details({ ctx, modal }) {
     [result, set] = useState(null),
     [error, problem] = useState('')
   const [group, pick] = useState('Location'),
-    [level, setLevel] = useState('Block')
+    [level, setLevel] = useState(ctx.view.levels.includes('Block') ? 'Block' : ctx.view.levels[0])
   const metric = modal.item.key
   useEffect(() => {
     const controller = new AbortController()
@@ -82,7 +82,7 @@ function Details({ ctx, modal }) {
                 page(0)
               }}
             >
-              {['Phase', 'Sector', 'Block', 'Street'].map((x) => (
+              {ctx.view.levels.map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
