@@ -28,7 +28,7 @@ Next.js 16 App Router, React 19, PostgreSQL, Prisma 7 + `pg`, versioned SQL in `
 
 ## Module work order
 
-Roadmap **26–40** per requirements Section 5. **Next:** Module **26 — Complaints and requests**. Billing rates are `billing_rates`, not `society.rules.charges`.
+Roadmap **36–40** per requirements Section 5. **Next:** Module **36 — Governance and elections**. Billing rates are `billing_rates`, not `society.rules.charges`.
 
 ## Do not confuse
 

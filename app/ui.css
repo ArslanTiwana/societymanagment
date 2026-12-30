@@ -283,8 +283,8 @@ small,
   inline-size: var(--side);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--rule);
-  background: var(--surface);
+  border-right: 1px solid var(--line);
+  background: var(--paper);
   z-index: 15;
   transition:
     inline-size 0.24s var(--ease),
@@ -292,10 +292,10 @@ small,
   overflow-x: clip;
 }
 .navhead {
-  padding: 0 19px;
+  padding: 0 16px;
   min-height: var(--bar);
   gap: 8px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 0;
   flex-shrink: 0;
 }
 .brand {
@@ -311,7 +311,7 @@ small,
   color: var(--accent);
 }
 .navlist {
-  padding: 20px 14px 14px;
+  padding: 16px 12px 12px;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--rule) var(--surface);
@@ -320,13 +320,14 @@ small,
 .side-item {
   width: 100%;
   white-space: nowrap;
-  padding: 0 13px;
-  min-height: 43px;
-  margin: 2px 0;
-  gap: 12px;
-  border-radius: 12px;
+  padding: 0 12px;
+  min-height: 40px;
+  margin: 1px 0;
+  gap: 10px;
+  border-radius: 10px;
   color: var(--ink2);
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 .side-item:hover,
 .account:hover,
@@ -347,9 +348,56 @@ small,
   flex: 1;
 }
 .side-item .tag {
-  font-size: 0.75rem;
-  padding: 2px 8px;
-  min-height: 23px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 1px 7px;
+  min-height: 20px;
+  background: var(--warm);
+  color: var(--muted);
+  border: 0;
+}
+.nav-folder.active > .folder-item {
+  color: var(--ink2);
+  background: transparent;
+  font-weight: 500;
+}
+.folder-chevron {
+  margin-left: auto;
+  color: var(--stone);
+  flex-shrink: 0;
+  transition: transform 0.16s var(--ease);
+}
+.folder-chevron.open {
+  transform: rotate(90deg);
+}
+.nav-children {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 6px 8px;
+}
+.nav-children .side-item {
+  min-height: 36px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  padding-left: 16px;
+}
+.nav-children .side-item.current {
+  color: var(--accent);
+  background: var(--tint);
+}
+.nav-foot-gap {
+  margin-top: 10px;
+  padding-top: 8px;
+}
+.sign-out {
+  margin: 0 12px 10px;
+  color: var(--muted);
+  min-height: 36px;
+}
+.account-chevron {
+  margin-left: auto;
+  color: var(--stone);
+  flex-shrink: 0;
 }
 .divider {
   height: 1px;
@@ -357,10 +405,10 @@ small,
   margin: 15px 10px;
 }
 .navlabel-heading {
-  font-size: 0.8125rem;
-  margin: 18px 13px 10px;
+  font-size: 0.72rem;
+  margin: 16px 12px 8px;
   color: var(--quiet);
-  font-weight: 600;
+  font-weight: 500;
 }
 .subicon {
   color: var(--quiet);
@@ -500,6 +548,90 @@ small,
   gap: var(--space);
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
+}
+.split {
+  display: grid;
+  gap: var(--space);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+}
+.legal-board {
+  grid-template-columns: minmax(240px, 0.82fr) minmax(0, 1.35fr);
+  align-items: stretch;
+}
+.file-body {
+  display: grid;
+  gap: 22px;
+}
+.file-meta strong {
+  display: block;
+  color: var(--heading);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.file-meta small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.file-block h3 {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: clip;
+}
+.timeline li {
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+}
+.timeline li + li {
+  border-top: 1px solid var(--line);
+}
+.timeline li.between {
+  display: flex;
+  align-items: flex-start;
+}
+.timeline small {
+  color: var(--muted);
+}
+.quiet-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.ap-row.current {
+  background: var(--tint);
+}
+.lede {
+  max-width: 46rem;
+  color: var(--ink2);
+  margin: 0;
+}
+ul.log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+tr.current td {
+  background: var(--tint);
+}
+@media (max-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .title {
   min-height: 40px;
@@ -762,6 +894,40 @@ body:has(dialog[open]) {
   flex: 1;
   overflow-wrap: anywhere;
 }
+.drawer-main > .stack {
+  padding: 20px 22px 0;
+  box-sizing: border-box;
+}
+.drawer-main .meta {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.drawer-main .meta strong {
+  color: var(--heading);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.drawer-main .meta .row {
+  align-items: flex-start;
+}
+.drawer-main .meta small,
+.drawer-main .log small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.drawer-main .log {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--warm, var(--surface));
+}
 .drawer-pad {
   padding: 24px;
   box-sizing: border-box;
@@ -769,8 +935,16 @@ body:has(dialog[open]) {
 }
 .drawer-main form {
   display: flex;
-  min-height: 100%;
   flex-direction: column;
+}
+.drawer-main > form {
+  min-height: 100%;
+}
+.drawer-main > .stack > form {
+  margin: 4px -22px 0;
+}
+.drawer-main > .stack > form fieldset {
+  padding: 8px 22px 4px;
 }
 fieldset {
   border: 0;
@@ -984,7 +1158,10 @@ details {
   font-size: 1rem;
 }
 .navfoot {
-  padding: 6px 14px 14px;
+  padding: 6px 12px 0;
+  background: var(--paper);
+  flex-shrink: 0;
+  z-index: 1;
 }
 .brand,
 .breadcrumb button,
@@ -1173,7 +1350,7 @@ td:first-child {
   #shell.mini {
     --side: 78px;
   }
-  .mini :is(.navlabel, .navlabel-heading, .navhead span, .side-item .tag) {
+  .mini :is(.navlabel, .navlabel-heading, .navhead span, .side-item .tag, .folder-chevron, .account-chevron, .nav-children) {
     display: none;
   }
   .mini :is(.navhead, .side-item, .account) {
@@ -1401,6 +1578,16 @@ td:first-child {
   .drawer-main .pad,
   .drawer-pad {
     padding: 18px;
+  }
+  .drawer-main > .stack {
+    padding: 16px 18px 0;
+  }
+  .drawer-main > .stack > form {
+    margin-left: -18px;
+    margin-right: -18px;
+  }
+  .drawer-main > .stack > form fieldset {
+    padding: 8px 18px 4px;
   }
   .field input,
   .field textarea {

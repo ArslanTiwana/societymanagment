@@ -1006,15 +1006,30 @@ export function Actions({ ctx, op, item: p }) {
         <small>Existing membership numbers stay unchanged. The counter skips numbers already in use.</small>
       </Form>
     )
-  if (op === 'employee')
+  if (op === 'employee') {
+    const teams = (data.org?.teams || []).filter((d) => d.state === 'Active')
     return (
       <Form {...form} label="Add employee" onSave={(b) => save(op, b)}>
         <Field label="Full name" name="name" maxLength={100} />
         <Field label="Employee ID" name="login" />
         <Field label="Job title" name="job" />
-        <small>Work logins are issued separately after registration.</small>
+        <label className="field">
+          Department
+          <select name="department" required={teams.length > 0} defaultValue="">
+            <option value="" disabled>
+              Choose department
+            </option>
+            {teams.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <small>Work logins are issued separately after registration. The employee is assigned to this department as their primary team.</small>
       </Form>
     )
+  }
   if (op === 'issueOwner' || op === 'change')
     return (
       <Form

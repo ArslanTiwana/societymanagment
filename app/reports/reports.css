@@ -1,0 +1,68 @@
+.rp-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 10px;
+}
+.rp-catalog button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 76px;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  white-space: normal;
+  justify-content: center;
+}
+.rp-catalog button:hover:enabled {
+  border-color: var(--coral);
+  background: var(--warm);
+}
+.rp-catalog button[aria-pressed='true'] {
+  border-color: var(--coral);
+  background: var(--tint);
+  box-shadow: 0 2px 8px #52342608;
+}
+.rp-catalog strong {
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+}
+.rp-catalog small {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+.panel .rp-fields {
+  padding: 0;
+}
+.rp-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.rp-sheet .drawer-pad {
+  flex: 1;
+}
+.rp-sheet .details {
+  margin-top: 0;
+}
+.rp-sheet .details span {
+  overflow-wrap: anywhere;
+  text-align: right;
+  max-width: 100%;
+}
+@media (max-width: 690px) {
+  .rp-catalog {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .rp-catalog button {
+    min-height: 68px;
+    padding: 12px;
+  }
+}

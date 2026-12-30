@@ -113,9 +113,9 @@ Dependencies: see `package.json`. Do not add libraries without strong justificat
 
 Full list: **Section 3** of `Housing-Society-Requirements.md` and `lib/catalog.mjs` (`modules`, `codes`).
 
-**Delivered in codebase (01–25):** see `IMPLEMENTATION-STATUS.md`.
+**Delivered in codebase (01–35, 37–40):** see `IMPLEMENTATION-STATUS.md`.
 
-**Next planned:** **Module 26 — Complaints and requests**.
+**Next planned:** **Module 36 — Governance and elections**.
 
 ## Mandatory engineering rules
 

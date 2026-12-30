@@ -173,3 +173,48 @@ Office routes: `#billing`, `#collections`, `#accounting`. Staff with the matchin
 - **Budgets (25)** — Annual budgets with dated revisions and remaining vs posted expense lines (**D268**). Expenditure approval still uses existing Module 03 limits.
 
 APIs: `GET`/`POST` `/api/v1/{billing|collections|accounting}/<slug>/<office|staff>`. Writes send the current access `version`.
+
+## Operations (26–31)
+
+Office hashes: `#complaints`, `#workorders`, `#assets`, `#sanitation`, `#water`, `#facilities`. Each module must be **Enabled** for the society (platform super admin). Office users need the matching `NN:View` grant; create actions need `NN:Create`.
+
+1. **Apply schema** — On your local or hosted database run `npm run db:migrate`. Migration `db/015-operations.sql` adds ticket `details` / `reference`, asset and municipal tables. If tabs show a database error mentioning a missing column, migrate first.
+2. **Sample rows** — FOECHS loads demo complaints, a field work order, sanitation route and run, water area/well/tanker request, and a playground task. **Assets are not seeded** — office staff register them with **Register asset** (unique QR).
+3. **Automated checks** — `npm test` includes `tests/operations.test.mjs` (permissions, isolation, module disabled).
+4. **Manual office check** — Sign in at `/foechs`, open each hash above, confirm tables load (not only “Loading…” or a red error). Use **Register asset** / **Add route** / **New ticket** when you have create permission.
+5. **API** — `GET`/`POST` `/api/v1/{complaints|workorders|assets|sanitation|water|facilities}/<slug>/<office|staff|resident>` with `version` on writes.
+
+## Human resources and payroll (32)
+
+Office hash: `#hr` (requires `32:View`). Staff without HR View open **My account** (`#hrprofile`) for their own employee file: mark attendance and request leave, a payslip or an advance. Office reviews those requests on the employee detail page. The permanent employee list in **Accounts & access** stays available when this module is disabled (**D97**). Hire from recruitment creates an employee row without issuing a login. Employment end dates remain on the employee registry (**D99**). Attendance does not return an acting head of department (**D169**). Amounts are whole PKR.
+
+Apply `db/016-hr.sql` with `npm run db:migrate`. API: `GET`/`POST` `/api/v1/hr/<slug>/<office|staff>`.
+
+## Procurement, projects and fleet (33–35)
+
+Office hashes: `#procurement`, `#projects`, `#fleet`. Staff need the matching `33:View` / `34:View` / `35:View`. Purchase orders do not require tenders (**D276**). Submitted orders appear in the dashboard Purchases queue. Project contractor bills store billed, retained and payable amounts (**D277**). Fleet units are society vehicles and machinery, not resident plates (**D278**). Apply `db/019-ops-33-35.sql` with `npm run db:migrate`. APIs: `/api/v1/{procurement|projects|fleet}/<slug>/<office|staff>`.
+
+| Module | Tab | What you should see |
+|---|---|---|
+| 26 | Complaints | Property tickets + work register routing |
+| 27 | Work orders | Field jobs linked to complaints |
+| 28 | Assets | Infrastructure register with QR codes |
+| 29 | Sanitation | Routes and run log |
+| 30 | Water | Areas, schedules, outages |
+| 31 | Facilities | Shared spaces and maintenance tasks |
+| 33 | Procurement | Vendors, POs, inventory |
+| 34 | Projects | BOQ, bills, certificates |
+| 35 | Fleet | Units, assignments, fuel |
+| 37 | Legal | Cases, dated updates, linked documents |
+| 38 | Inbox | Bell · in-app notices and optional browser alerts |
+| 39 | Community | Listings, feedback, lost & found, polls, visits, bookings, events, news |
+
+## Legal, notifications and community (37–39)
+
+Office hashes: `#legal`, `#community`. Staff need `37:View` / `39:View`. Residents open **Community** when module 39 is enabled. The notification bell appears on office, staff and resident shells when module 38 is enabled (**D281**). Apply `db/020-legal-notify-community.sql` with `npm run db:migrate`. APIs: `/api/v1/{legal|inbox|community}/<slug>/<office|staff|resident>`.
+
+A property listing does not change ownership. An event invitation is not a gate pass. Home visits and facility bookings keep the existing cancellation rules on departure. Announcements notify residents through the inbox. Email, SMS and WhatsApp are not used.
+
+## Reports, audit and data (40)
+
+Office and staff hash: `#reports`. Staff need `40:View`. Excel/PDF export needs `40:Export`. Apply `db/021-reports.sql` with `npm run db:migrate`. API: `/api/v1/reports/<slug>/<office|staff>`. Property and identity imports validate duplicates in the current society (**D235**, **D238**). Restore keeps records on the same society and does not send inbox notices (**D283**). Platform change history remains D18; work-account logs remain D112–D114.

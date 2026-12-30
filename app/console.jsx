@@ -1,10 +1,27 @@
 'use client'
-import { communityNav, available, Possession, Transfers, Certificates } from './cases/register'
+import { communityNav, Possession, Transfers, Certificates } from './cases/register'
 import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from './bookings/bookings'
 import { Billing } from './billing/billing'
 import { Collections } from './collections/collections'
 import { Accounting } from './accounting/accounting'
+import {
+  Complaints,
+  Workorders,
+  Assets,
+  Sanitation,
+  WaterSupply,
+  SharedFacilities,
+} from './operations/operations'
+import { HumanResources } from './hr/hr'
+import { Procurement, Projects, Fleet } from './development/board'
+import { Legal } from './legal/legal'
+import { CommunityHub } from './community/hub'
+import { Reports } from './reports/reports'
+import { AccessDesk } from './access/desk'
+import { NavTree } from './nav/tree'
+import { pageEnabled, ACCESS_PAGES } from './nav/groups'
+import { InboxBell } from './inbox/bell'
 import { Membership } from './membership/membership'
 import { ContactRound } from 'lucide-react'
 import { Registry } from './registry/registry'
@@ -40,8 +57,21 @@ import {
   Receipt,
   Landmark,
   Wallet,
+  MessageSquare,
+  HardHat,
+  Box,
+  Trash2,
+  Droplets,
+  TreePine,
+  IdCard,
+  ShoppingCart,
+  FolderKanban,
+  Truck,
+  Scale,
+  Megaphone,
+  BarChart3,
 } from 'lucide-react'
-import { theme, Mark, Field, Password, Drawer, Line, Toolbar, Empty, Tag } from './kit'
+import { theme, Mark, Field, Password, Drawer, Line, Toolbar, Empty } from './kit'
 import { Overview, Directory, Modules, Queue, HistoryList, Administrators, Rules, Settings } from './sections'
 import { Editor } from './editors'
 import { modules, codes, ruleNames } from '../lib/catalog.mjs'
@@ -83,6 +113,20 @@ export function Login({ name, profile }) {
           '#billing',
           '#collections',
           '#accounting',
+          '#complaints',
+          '#workorders',
+          '#assets',
+          '#sanitation',
+          '#water',
+          '#facilities',
+          '#hr',
+          '#procurement',
+          '#projects',
+          '#fleet',
+          '#legal',
+          '#community',
+          '#reports',
+          ...ACCESS_PAGES.map((x) => '#' + x),
           '#possession',
           '#transfers',
           '#certificates',
@@ -162,6 +206,27 @@ const nav = {
   billing: ['Billing & charges', Wallet, Billing],
   collections: ['Payments & collections', Receipt, Collections],
   accounting: ['Accounting & budgets', Landmark, Accounting],
+  complaints: ['Complaints & requests', MessageSquare, Complaints],
+  workorders: ['Work orders', HardHat, Workorders],
+  assets: ['Infrastructure & assets', Box, Assets],
+  sanitation: ['Sanitation & waste', Trash2, Sanitation],
+  water: ['Water supply', Droplets, WaterSupply],
+  facilities: ['Parks & shared spaces', TreePine, SharedFacilities],
+  hr: ['HR & payroll', IdCard, HumanResources],
+  procurement: ['Procurement & inventory', ShoppingCart, Procurement],
+  projects: ['Projects & development', FolderKanban, Projects],
+  fleet: ['Fleet & transport', Truck, Fleet],
+  legal: ['Legal archive', Scale, Legal],
+  community: ['Community services', Megaphone, CommunityHub],
+  reports: ['Reports and data', BarChart3, Reports],
+  owners: ['Owners', UsersRound, (p) => <AccessDesk {...p} tab="owners" />],
+  properties: ['Property access', RegistryIcon, (p) => <AccessDesk {...p} tab="properties" />],
+  households: ['Family & renters', ContactRound, (p) => <AccessDesk {...p} tab="households" />],
+  employees: ['Employees', UsersRound, (p) => <AccessDesk {...p} tab="employees" />],
+  roles: ['Roles & permissions', ShieldCheck, (p) => <AccessDesk {...p} tab="roles" />],
+  departments: ['Departments', Network, (p) => <AccessDesk {...p} tab="departments" />],
+  requests: ['Resident requests', ContactRound, (p) => <AccessDesk {...p} tab="requests" />],
+  audit: ['Account log', History, (p) => <AccessDesk {...p} tab="audit" />],
   overview: ['Overview', LayoutDashboard, Overview],
   societies: ['Societies', Building2, Directory],
   work: ['Work register', ClipboardList, Queue],
@@ -176,26 +241,7 @@ function SearchPanel({ ctx }) {
   const { data, go, open, select, root } = ctx
   const results = [
     ...Object.entries(nav)
-      .filter(
-        ([k]) =>
-          available(data.society, k) &&
-          (root || k !== 'societies') &&
-          (k !== 'possession' || data.society.modules['09'] === 'Enabled') &&
-          (k !== 'transfers' || data.society.modules['10'] === 'Enabled') &&
-          (k !== 'certificates' || data.society.modules['11'] === 'Enabled') &&
-          (k !== 'bookings' || data.society.modules['08'] === 'Enabled') &&
-          (k !== 'membership' || data.society.modules['07'] === 'Enabled') &&
-          (k !== 'registry' || data.society.modules['06'] === 'Enabled') &&
-          (k !== 'land' || data.society.modules['05'] === 'Enabled') &&
-          (k !== 'dashboard' || data.society.modules['04'] === 'Enabled') &&
-          (k !== 'billing' ||
-            data.society.modules['20'] === 'Enabled' ||
-            data.society.modules['22'] === 'Enabled') &&
-          (k !== 'collections' || data.society.modules['21'] === 'Enabled') &&
-          (k !== 'accounting' ||
-            data.society.modules['24'] === 'Enabled' ||
-            data.society.modules['25'] === 'Enabled'),
-      )
+      .filter(([k]) => pageEnabled(data.society, k, { root }))
       .map(([k, [title]]) => [title, 'Page', () => go(k)]),
     ...data.directory.map((s) => [s.name + ' · ' + s.city, 'Society', () => select(s.slug)]),
     ...data.work.map((w) => [w.title, 'Case #' + w.id, () => open('case', w)]),
@@ -227,23 +273,7 @@ export function Console({ initial }) {
     root = !actor.society
   const [key, ...parts] = route.split('/')
   const filter = parts.join('/')
-  const page =
-    Object.hasOwn(nav, key) &&
-    available(society, key) &&
-    (root || key !== 'societies') &&
-    (key !== 'possession' || society.modules['09'] === 'Enabled') &&
-    (key !== 'transfers' || society.modules['10'] === 'Enabled') &&
-    (key !== 'certificates' || society.modules['11'] === 'Enabled') &&
-    (key !== 'bookings' || society.modules['08'] === 'Enabled') &&
-    (key !== 'membership' || society.modules['07'] === 'Enabled') &&
-    (key !== 'registry' || society.modules['06'] === 'Enabled') &&
-    (key !== 'land' || society.modules['05'] === 'Enabled') &&
-    (key !== 'dashboard' || society.modules['04'] === 'Enabled') &&
-    (key !== 'billing' || society.modules['20'] === 'Enabled' || society.modules['22'] === 'Enabled') &&
-    (key !== 'collections' || society.modules['21'] === 'Enabled') &&
-    (key !== 'accounting' || society.modules['24'] === 'Enabled' || society.modules['25'] === 'Enabled')
-      ? key
-      : 'overview'
+  const page = Object.hasOwn(nav, key) && pageEnabled(society, key, { root }) ? key : 'overview'
   const [heading, , Body] = nav[page]
   const pending = work.filter((w) => !w.resolved_at)
   useEffect(() => {
@@ -338,26 +368,8 @@ export function Console({ initial }) {
       setError('Reload the workspace to see the latest cases.')
     }
   }
-  const ctx = { data, root, go, open, close, save, busy, pending, select, filter, refresh }
-  const item = (id) => {
-    const [label, Icon] = nav[id]
-    return (
-      <button
-        key={id}
-        title={label}
-        aria-label={label}
-        aria-current={page === id ? 'page' : undefined}
-        className={'side-item ' + (page === id ? 'current' : '')}
-        onClick={() => go(id)}
-      >
-        <Icon size={19} />
-        <span className="navlabel">
-          {id === 'membership' ? 'Membership' : id === 'transfers' ? 'Transfers' : label}
-        </span>
-        {id === 'work' && pending.length > 0 && <Tag>{pending.length}</Tag>}
-      </button>
-    )
-  }
+  const ctx = { data, root, go, open, close, save, busy, pending, select, filter, refresh, page }
+  const complaintsOpen = pending.filter((w) => String(w.module) === '26').length
   const quick =
     page === 'societies' || (root && page === 'overview') ? ['create', 'New society'] : ['work', 'New case']
   return (
@@ -389,49 +401,25 @@ export function Console({ initial }) {
           </button>
         </div>
         <nav className="navlist">
-          {item('overview')}
-          {society.modules['04'] === 'Enabled' && item('dashboard')}
-          {(society.modules['20'] === 'Enabled' || society.modules['22'] === 'Enabled') && item('billing')}
-          {society.modules['21'] === 'Enabled' && item('collections')}
-          {(society.modules['24'] === 'Enabled' || society.modules['25'] === 'Enabled') && item('accounting')}
-          {society.modules['05'] === 'Enabled' && item('land')}
-          {society.modules['06'] === 'Enabled' && item('registry')}
-          {society.modules['07'] === 'Enabled' && item('membership')}
-          {society.modules['08'] === 'Enabled' && item('bookings')}
-          {society.modules['09'] === 'Enabled' && item('possession')}
-          {society.modules['10'] === 'Enabled' && item('transfers')}
-          {society.modules['11'] === 'Enabled' && item('certificates')}
-          {Object.keys(communityNav)
-            .filter((k) => available(society, k))
-            .map(item)}
-          {root && item('societies')}
-          <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
-            <UsersRound size={19} />
-            <span className="navlabel">Accounts &amp; access</span>
-          </a>
-          {society.modules['03'] === 'Enabled' && (
-            <a className="side-item" title="Departments" href={'/' + society.slug + '/accounts#departments'}>
-              <Network size={19} />
-              <span className="navlabel">Departments</span>
-            </a>
-          )}
-          {item('work')}
-          <div className="divider" />
-          <div className="navlabel-heading">Society</div>
-          {['modules', 'rules', 'administrators', 'history'].map(item)}
+          <NavTree
+            society={society}
+            page={page}
+            go={go}
+            root={root}
+            counts={{ approvals: pending.length, complaints: complaintsOpen }}
+          />
         </nav>
         <div className="navfoot">
-          {item('settings')}
-          <button
-            className="side-item"
-            title="Sign out"
-            aria-label="Sign out"
-            onClick={() => save('session')}
-            disabled={busy}
-          >
-            <LogOut size={18} />
-            <span className="navlabel">Sign out</span>
-          </button>
+        <button
+          className="side-item sign-out"
+          title="Sign out"
+          aria-label="Sign out"
+          onClick={() => save('session')}
+          disabled={busy}
+        >
+          <LogOut size={18} />
+          <span className="navlabel">Sign out</span>
+        </button>
         </div>
         <button className="account" aria-label="My account" onClick={() => open('password')}>
           <span className="avatar">
@@ -441,6 +429,7 @@ export function Console({ initial }) {
             <b>{actor.username}</b>
             <small>{root ? 'Platform' : 'Society'} Super Admin</small>
           </span>
+          <ChevronDown size={16} className="account-chevron" />
         </button>
       </aside>
       <div className="body">
@@ -478,6 +467,7 @@ export function Console({ initial }) {
               <kbd>/</kbd>
             </button>
             <div className="vline" />
+            <InboxBell ctx={ctx} />
             <button className="btn" onClick={() => open(quick[0])}>
               <Plus size={17} />
               {quick[1]}

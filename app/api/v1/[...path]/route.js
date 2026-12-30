@@ -9,6 +9,20 @@ import { dashboard } from '../../../../lib/dashboard/service.mjs'
 import { billing } from '../../../../lib/billing/service.mjs'
 import { collections } from '../../../../lib/collections/service.mjs'
 import { accounting } from '../../../../lib/accounting/service.mjs'
+import { complaints } from '../../../../lib/operations/complaints.mjs'
+import { workorders } from '../../../../lib/operations/workorders.mjs'
+import { assets } from '../../../../lib/operations/assets.mjs'
+import { sanitation } from '../../../../lib/operations/sanitation.mjs'
+import { water } from '../../../../lib/operations/water.mjs'
+import { facilities } from '../../../../lib/operations/facilities.mjs'
+import { hr } from '../../../../lib/hr/service.mjs'
+import { procurement } from '../../../../lib/procurement/service.mjs'
+import { projects } from '../../../../lib/projects/service.mjs'
+import { fleet } from '../../../../lib/fleet/service.mjs'
+import { legal } from '../../../../lib/legal/service.mjs'
+import { inbox } from '../../../../lib/notify/service.mjs'
+import { communityHub } from '../../../../lib/community/hub.mjs'
+import { reports } from '../../../../lib/reports/service.mjs'
 import { slug } from '../../../../lib/validation.mjs'
 import { accessApi } from '../../../../lib/access/api.mjs'
 import { cookies } from 'next/headers'
@@ -123,6 +137,55 @@ async function route(req, ctx) {
           req.method === 'POST' ? await body(req) : null,
         ),
       )
+    }
+    const opResources = {
+      complaints,
+      workorders,
+      assets,
+      sanitation,
+      water,
+      facilities,
+      hr,
+      procurement,
+      projects,
+      fleet,
+      legal,
+      inbox,
+      community: communityHub,
+      reports,
+    }
+    const opKey = path.split('/')[0]
+    if (Object.hasOwn(opResources, opKey)) {
+      const [, name, surface, ...extra] = path.split('/')
+      if (extra.length || !['GET', 'POST'].includes(req.method))
+        return json({ error: 'Unknown operation.' }, 404)
+      const auth =
+        surface === 'resident'
+          ? jar.get('access_resident')?.value
+          : surface === 'staff'
+            ? jar.get('access_staff')?.value
+            : token
+      if (!auth) return json({ error: 'Sign in to continue.' }, 401)
+      const q = Object.fromEntries(new URL(req.url).searchParams)
+      const service = opResources[opKey]
+      const result = await service(
+        db,
+        slug(name),
+        surface,
+        auth,
+        q,
+        req.method === 'POST' ? await body(req, q.attachment ? 5_000_000 : undefined) : null,
+      )
+      if ((q.attachment || q.pdf) && result?.content) {
+        return new Response(result.content, {
+          headers: {
+            'Content-Type': result.mime,
+            'Content-Disposition': 'inline; filename="' + result.name.replace(/"/g, '') + '"',
+            'Cache-Control': 'private, no-store',
+          },
+        })
+      }
+      return json(result)
     }
     if (path.startsWith('dashboard/')) {
       const [, name, surface, ...extra] = path.split('/')

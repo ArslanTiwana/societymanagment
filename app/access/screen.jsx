@@ -5,6 +5,22 @@ import { Bookings } from '../bookings/bookings'
 import { Billing } from '../billing/billing'
 import { Collections } from '../collections/collections'
 import { Accounting } from '../accounting/accounting'
+import {
+  Complaints,
+  Workorders,
+  Assets,
+  Sanitation,
+  WaterSupply,
+  SharedFacilities,
+} from '../operations/operations'
+import { HumanResources } from '../hr/hr'
+import { Procurement, Projects, Fleet } from '../development/board'
+import { Legal } from '../legal/legal'
+import { CommunityHub } from '../community/hub'
+import { Reports } from '../reports/reports'
+import { InboxBell } from '../inbox/bell'
+import { NavTree } from '../nav/tree'
+import { GROUPED_IDS } from '../nav/groups'
 import { Membership } from '../membership/membership'
 import { Registry as PropertyRegistry } from '../registry/registry'
 import { Land } from '../land/land'
@@ -33,10 +49,23 @@ import {
   BriefcaseBusiness,
   Wallet,
   Receipt,
+  MessageSquare,
+  HardHat,
   Landmark,
+  Box,
+  Trash2,
+  Droplets,
+  TreePine,
+  IdCard,
+  ShoppingCart,
+  FolderKanban,
+  Truck,
+  Scale,
+  Megaphone,
+  BarChart3,
 } from 'lucide-react'
 import { Mark, theme, Field, Password, Drawer, Tag } from '../kit'
-import { labels, can } from '../../lib/access/policy.mjs'
+import { labels, can, personnel } from '../../lib/access/policy.mjs'
 import { Registry, PropertyList, Roles, Log, Requests, Home, Household, Activity, Profile } from './views'
 import { Organization, OrgAlerts, WorkQueue } from './organization'
 import { Actions } from './actions'
@@ -197,6 +226,20 @@ const panels = {
   billing: ['Billing & charges', Wallet, Billing],
   collections: ['Payments & collections', Receipt, Collections],
   accounting: ['Accounting & budgets', Landmark, Accounting],
+  complaints: ['Complaints', MessageSquare, Complaints],
+  workorders: ['Work orders', HardHat, Workorders],
+  assets: ['Infrastructure', Box, Assets],
+  sanitation: ['Sanitation', Trash2, Sanitation],
+  water: ['Water supply', Droplets, WaterSupply],
+  facilities: ['Parks', TreePine, SharedFacilities],
+  hr: ['HR & payroll', IdCard, HumanResources],
+  procurement: ['Procurement', ShoppingCart, Procurement],
+  projects: ['Projects', FolderKanban, Projects],
+  fleet: ['Fleet', Truck, Fleet],
+  legal: ['Legal archive', Scale, Legal],
+  community: ['Community', Megaphone, CommunityHub],
+  reports: ['Reports and data', BarChart3, Reports],
+  hrprofile: ['My account', IdCard, HumanResources],
   owners: ['Owners', UsersRound, Registry],
   properties: ['Property access', House, PropertyList],
   households: ['Family & renters', ContactRound, Registry],
@@ -227,7 +270,12 @@ export function Access({ initial, surface }) {
   const { actor, society, properties, manage, review, residents } = data
   const office = surface === 'office',
     resident = surface === 'resident',
-    owner = actor.kind === 'owner'
+    owner = actor.kind === 'owner',
+    ownHr =
+      !office &&
+      personnel.includes(actor.kind) &&
+      society.modules['32'] === 'Enabled' &&
+      (actor.kind === 'employee' || !can(actor, '32:View'))
   const prop = properties.find((p) => p.id === property) || properties[0]
   const enabled = society.modules['02'] === 'Enabled'
   const extraPages = Object.keys(communityNav).filter(
@@ -243,6 +291,7 @@ export function Access({ initial, surface }) {
         ...(society.modules['11'] === 'Enabled' ? ['certificates'] : []),
         ...(owner ? ['family', 'rentals'].filter((_, i) => society.modules[13 + i] === 'Enabled') : []),
         ...extraPages,
+        ...(society.modules['39'] === 'Enabled' ? ['community'] : []),
         'activity',
         'profile',
       ]
@@ -268,6 +317,21 @@ export function Access({ initial, surface }) {
         (can(actor, '24:View') || can(actor, '25:View'))
           ? ['accounting']
           : []),
+        ...(!office && society.modules['26'] === 'Enabled' && can(actor, '26:View') ? ['complaints'] : []),
+        ...(!office && society.modules['27'] === 'Enabled' && can(actor, '27:View') ? ['workorders'] : []),
+        ...(!office && society.modules['28'] === 'Enabled' && can(actor, '28:View') ? ['assets'] : []),
+        ...(!office && society.modules['29'] === 'Enabled' && can(actor, '29:View') ? ['sanitation'] : []),
+        ...(!office && society.modules['30'] === 'Enabled' && can(actor, '30:View') ? ['water'] : []),
+        ...(!office && society.modules['31'] === 'Enabled' && can(actor, '31:View') ? ['facilities'] : []),
+        ...(!office && society.modules['32'] === 'Enabled' && actor.kind !== 'employee' && can(actor, '32:View')
+          ? ['hr']
+          : []),
+        ...(!office && society.modules['33'] === 'Enabled' && can(actor, '33:View') ? ['procurement'] : []),
+        ...(!office && society.modules['34'] === 'Enabled' && can(actor, '34:View') ? ['projects'] : []),
+        ...(!office && society.modules['35'] === 'Enabled' && can(actor, '35:View') ? ['fleet'] : []),
+        ...(!office && society.modules['37'] === 'Enabled' && can(actor, '37:View') ? ['legal'] : []),
+        ...(!office && society.modules['39'] === 'Enabled' && can(actor, '39:View') ? ['community'] : []),
+        ...(!office && society.modules['40'] === 'Enabled' && can(actor, '40:View') ? ['reports'] : []),
         ...extraPages,
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
@@ -276,9 +340,14 @@ export function Access({ initial, surface }) {
         ...(data.org?.browse ? ['departments'] : []),
         ...(enabled && (office || data.requests.length || data.payments.length) ? ['requests'] : []),
         ...(review && enabled ? ['audit'] : []),
-        ...(!office ? ['profile'] : []),
+        ...(ownHr ? ['hrprofile'] : []),
+        ...(!office && !ownHr ? ['profile'] : []),
       ]
-  const tab = pages.includes(page) ? page : pages[0]
+  const tab = pages.includes(page)
+    ? page
+    : page === 'profile' && pages.includes('hrprofile')
+      ? 'hrprofile'
+      : pages[0]
   const [title, , View] = panels[tab]
   const path = '/api/v1/access/' + society.slug + '/' + surface
   const latest = useRef(data)
@@ -309,6 +378,20 @@ export function Access({ initial, surface }) {
           'billing',
           'collections',
           'accounting',
+          'complaints',
+          'workorders',
+          'assets',
+          'sanitation',
+          'water',
+          'facilities',
+          'hr',
+          'hrprofile',
+          'procurement',
+          'projects',
+          'fleet',
+          'legal',
+          'community',
+          'reports',
           'possession',
           'transfers',
           'certificates',
@@ -472,60 +555,67 @@ export function Access({ initial, surface }) {
           </button>
         </div>
         <nav className="navlist">
-          {office && (
-            <>
-              <a className="side-item" href={base} title="Back to overview">
-                <ArrowLeft size={19} />
-                <span className="navlabel">Back to overview</span>
-              </a>
-              <div className="divider" />
-            </>
-          )}
-          {pages.map((id, i) => {
-            const [label, Icon] = panels[id]
-            return (
-              <div key={id}>
-                {(id === 'employees' || id === 'profile') && i > 0 && <div className="divider" />}
-                <button
-                  aria-label={label}
-                  title={label}
-                  className={'side-item ' + (id === tab ? 'current' : '')}
-                  onClick={() => go(id)}
-                >
-                  <Icon size={19} />
-                  <span className="navlabel">{id === 'membership' ? 'Membership' : label}</span>
-                </button>
-              </div>
-            )
-          })}
+          {resident
+            ? pages.map((id) => {
+                const [label, Icon] = panels[id]
+                return (
+                  <button
+                    key={id}
+                    aria-label={label}
+                    title={label}
+                    className={'side-item ' + (id === tab ? 'current' : '')}
+                    onClick={() => go(id)}
+                  >
+                    <Icon size={19} />
+                    <span className="navlabel">{label}</span>
+                  </button>
+                )
+              })
+            : (
+              <NavTree
+                society={society}
+                page={tab}
+                go={go}
+                allowed={new Set(pages)}
+                counts={{
+                  approvals: (data.work || []).filter((w) => !w.resolved_at).length,
+                  complaints: (data.work || []).filter((w) => !w.resolved_at && String(w.module) === '26').length,
+                }}
+                extras={pages
+                  .filter((id) => !GROUPED_IDS.has(id))
+                  .map((id) => ({ id, label: panels[id][0] }))}
+              />
+            )}
         </nav>
-        <div className="navfoot">
-          <button
-            className="side-item"
-            onClick={async () => {
-              if (!office) return save('logout')
-              try {
-                const r = await fetch('/api/v1/session', {
-                  method: 'DELETE',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: '{}',
-                })
-                if (r.ok) location.replace(actor.society ? base : '/')
-                else problem('Sign out failed.')
-              } catch {
-                problem('Sign out failed.')
-              }
-            }}
-            aria-label="Sign out"
-          >
-            <LogOut size={18} />
-            <span className="navlabel">Sign out</span>
-          </button>
-        </div>
+        <button
+          className="side-item sign-out"
+          onClick={async () => {
+            if (!office) return save('logout')
+            try {
+              const r = await fetch('/api/v1/session', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: '{}',
+              })
+              if (r.ok) location.replace(actor.society ? base : '/')
+              else problem('Sign out failed.')
+            } catch {
+              problem('Sign out failed.')
+            }
+          }}
+          aria-label="Sign out"
+        >
+          <LogOut size={18} />
+          <span className="navlabel">Sign out</span>
+        </button>
         <button
           className="account"
           title={actor.login}
-          onClick={() => (office ? location.assign(base + '#settings') : go('profile'))}
+          onClick={() =>
+            office
+              ? location.assign(base + '#settings')
+              : go(ownHr ? 'hrprofile' : 'profile')
+          }
         >
           <span className="avatar">
             <UserRound size={19} />
@@ -581,6 +671,7 @@ export function Access({ initial, surface }) {
             ) : (
               <Tag>{actor.login}</Tag>
             )}
+            <InboxBell ctx={ctx} />
           </div>
         </header>
         <main id="main">
@@ -613,6 +704,9 @@ export function Access({ initial, surface }) {
                 'transfers',
                 'certificates',
                 ...Object.keys(communityNav),
+                'legal',
+                'community',
+                'reports',
               ].includes(tab)
                 ? filter
                 : '')
