@@ -336,26 +336,24 @@ function WorkTable({ items, open }) {
   )
 }
 export function Queue({ ctx: { data, filter, open } }) {
-  const focus = filter === 'approvals' ? ['07', '08', '09', '10', '11', '12'] : filter === 'complaints' ? ['26'] : null
   const [q, set] = useState(''),
     [code, choose] = useState(codes.includes(filter) ? filter : '')
   const [status, select] = useState(filter === 'all' ? 'All' : 'Open')
   const rows = data.work.filter(
     (w) =>
-      (!focus || focus.includes(w.module)) &&
       (!code || w.module === code) &&
       includes(q, w.title, '#' + w.id, modules[w.module]) &&
       (status === 'All' || status === (w.resolved_at ? 'Resolved' : 'Open')),
   )
   return (
     <>
-      <Title action={<Tag>{rows.length} cases</Tag>}>{filter === 'approvals' ? 'Approvals' : filter === 'complaints' ? 'Complaints' : 'Work register'}</Title>
+      <Title action={<Tag>{rows.length} cases</Tag>}>Work register</Title>
       <Panel>
         <Toolbar query={q} setQuery={set} placeholder="Search case or subject">
           <select aria-label="Case module" value={code} onChange={(e) => choose(e.target.value)}>
             <option value="">All modules</option>
             {codes
-              .filter((c) => (!focus || focus.includes(c)) && data.work.some((w) => w.module === c))
+              .filter((c) => data.work.some((w) => w.module === c))
               .map((c) => (
                 <option key={c} value={c}>
                   {modules[c]}
