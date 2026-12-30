@@ -1,5 +1,4 @@
 'use client'
-import { GroupedNav } from '../grouped-nav'
 import { Possession, Transfers, Certificates } from '../cases/register'
 import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from '../bookings/bookings'
@@ -459,16 +458,11 @@ export function Access({ initial, surface }) {
               <div className="divider" />
             </>
           )}
-          {pages.filter((id) => ['dashboard','home'].includes(id)).map((id) => {
-            const [label, Icon] = panels[id]
-            return <button key={id} className={'side-item ' + (id === tab ? 'current' : '')} onClick={() => go(id)}>
-              <Icon size={19} /><span className="navlabel">{label}</span>
-            </button>
-          })}
-          <GroupedNav available={pages.filter((id) => !['dashboard','home','profile','activity'].includes(id))} active={tab} collapsed={small} expand={() => collapse(false)} render={(id) => {
+          {pages.map((id, i) => {
             const [label, Icon] = panels[id]
             return (
               <div key={id}>
+                {(id === 'employees' || id === 'profile') && i > 0 && <div className="divider" />}
                 <button
                   aria-label={label}
                   title={label}
@@ -480,12 +474,6 @@ export function Access({ initial, surface }) {
                 </button>
               </div>
             )
-          }} />
-          {pages.filter((id) => ['activity','profile'].includes(id)).map((id) => {
-            const [label, Icon] = panels[id]
-            return <button key={id} className={'side-item ' + (id === tab ? 'current' : '')} onClick={() => go(id)}>
-              <Icon size={19} /><span className="navlabel">{label}</span>
-            </button>
           })}
         </nav>
         <div className="navfoot">

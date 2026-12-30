@@ -1,5 +1,4 @@
 'use client'
-import { GroupedNav } from './grouped-nav'
 import { communityNav, available, Possession, Transfers, Certificates } from './cases/register'
 import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from './bookings/bookings'
@@ -370,26 +369,31 @@ export function Console({ initial }) {
         <nav className="navlist">
           {item('overview')}
           {society.modules['04'] === 'Enabled' && item('dashboard')}
+          {society.modules['05'] === 'Enabled' && item('land')}
+          {society.modules['06'] === 'Enabled' && item('registry')}
+          {society.modules['07'] === 'Enabled' && item('membership')}
+          {society.modules['08'] === 'Enabled' && item('bookings')}
+          {society.modules['09'] === 'Enabled' && item('possession')}
+          {society.modules['10'] === 'Enabled' && item('transfers')}
+          {society.modules['11'] === 'Enabled' && item('certificates')}
+          {Object.keys(communityNav)
+            .filter((k) => available(society, k))
+            .map(item)}
+          {root && item('societies')}
+          <a className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
+            <UsersRound size={19} />
+            <span className="navlabel">Accounts &amp; access</span>
+          </a>
+          {society.modules['03'] === 'Enabled' && (
+            <a className="side-item" title="Departments" href={'/' + society.slug + '/accounts#departments'}>
+              <Network size={19} />
+              <span className="navlabel">Departments</span>
+            </a>
+          )}
+          {item('work')}
           <div className="divider" />
           <div className="navlabel-heading">Society</div>
-          <GroupedNav
-            available={[
-              ...Object.keys(communityNav).filter((k) => available(society, k)),
-              ...[['05','land'],['06','registry'],['07','membership'],['08','bookings'],['09','possession'],['10','transfers'],['11','certificates']]
-                .filter(([code]) => society.modules[code] === 'Enabled').map(([,id]) => id),
-              'work', 'modules', 'rules', 'administrators', 'history', 'access',
-              ...(society.modules['03'] === 'Enabled' ? ['departments'] : []),
-              ...(root ? ['societies'] : []),
-            ]}
-            active={page}
-            render={(id) => id === 'access' ? <a key={id} className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
-              <UsersRound size={19} /><span className="navlabel">Accounts &amp; access</span>
-            </a> : id === 'departments' ? <a key={id} className="side-item" title="Departments" href={'/' + society.slug + '/accounts#departments'}>
-              <Network size={19} /><span className="navlabel">Departments</span>
-            </a> : item(id)}
-            collapsed={collapsed}
-            expand={() => collapse(false)}
-          />
+          {['modules', 'rules', 'administrators', 'history'].map(item)}
         </nav>
         <div className="navfoot">
           {item('settings')}
