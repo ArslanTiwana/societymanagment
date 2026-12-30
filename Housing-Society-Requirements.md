@@ -1,4 +1,7 @@
 # Housing Society Management System
+
+**Navigation design decision — Option A.** Use the sidebar pattern shown in the FOECHS society overview reference. Keep Overview and the work dashboard easy to reach. Group related destinations under expandable major items such as Properties, Members, Billing & dues, Operations and Administration. Show only enabled modules and authorized destinations. Opening a group reveals indented suboptions, and the active destination remains highlighted. Preserve direct links, keyboard access, mobile navigation and the compact sidebar. Add future modules as suboptions of an existing major item when they fit, rather than adding a long flat list. Keep All modules for the complete module inventory. The reference screenshots show layout and hierarchy; their sample counts are illustrative.
+
 ## FOECHS pilot · Product requirements and implementation plan
 
 **Version 1.0 · 29 December 2026 · Requirements baseline**
