@@ -12,7 +12,6 @@ import { House as RegistryIcon } from 'lucide-react'
 import { Land } from './land/land'
 import { Map as PlanIcon } from 'lucide-react'
 import { Dashboard } from './dashboard/dashboard'
-import { ChartNoAxesCombined } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   ArrowRight,
@@ -31,6 +30,8 @@ import {
   Layers,
   History,
   ClipboardList,
+  ClipboardCheck,
+  MessageSquareText,
   ShieldCheck,
   BookOpen,
   Files,
@@ -151,11 +152,13 @@ const nav = {
   membership: ['Membership & ownership', ContactRound, Membership],
   registry: ['Property registry', RegistryIcon, Registry],
   land: ['Land & master plan', PlanIcon, Land],
-  dashboard: ['Administration', ChartNoAxesCombined, Dashboard],
+  dashboard: ['Overview', LayoutDashboard, Dashboard],
+  approvals: ['Approvals', ClipboardCheck, ({ ctx }) => <Queue ctx={{ ...ctx, filter: 'approvals' }} />],
+  complaints: ['Complaints', MessageSquareText, ({ ctx }) => <Queue ctx={{ ...ctx, filter: 'complaints' }} />],
   overview: ['Overview', LayoutDashboard, Overview],
   societies: ['Societies', Building2, Directory],
   work: ['Work register', ClipboardList, Queue],
-  modules: ['Modules', Layers, Modules],
+  modules: ['All modules', Layers, Modules],
   rules: ['Operating rules', BookOpen, Rules],
   administrators: ['Administrators', ShieldCheck, Administrators],
   history: ['Change history', History, HistoryList],
@@ -362,6 +365,8 @@ export function Console({ initial }) {
           {id === 'membership' ? 'Membership' : id === 'transfers' ? 'Transfers' : label}
         </span>
         {id === 'work' && pending.length > 0 && <Tag>{pending.length}</Tag>}
+        {id === 'approvals' && <Tag>{pending.filter((w) => ['07', '08', '09', '10', '11', '12'].includes(w.module)).length}</Tag>}
+        {id === 'complaints' && <Tag>{pending.filter((w) => w.module === '26').length}</Tag>}
       </button>
     )
   }
@@ -396,8 +401,10 @@ export function Console({ initial }) {
           </button>
         </div>
         <nav className="navlist">
-          {item('overview')}
-          {society.modules['04'] === 'Enabled' && item('dashboard')}
+          {root && item('overview')}
+          {society.modules['04'] === 'Enabled' ? item('dashboard') : !root && item('overview')}
+          {item('approvals')}
+          {item('complaints')}
           <div className="divider" />
           <div className="navlabel-heading">Society</div>
           <GroupedNav
@@ -416,6 +423,8 @@ export function Console({ initial }) {
             </button> : item(id)}
             collapsed={collapsed}
             expand={() => collapse(false)}
+            showEmpty
+            onEmpty={() => go('modules')}
           />
         </nav>
         <div className="navfoot">
