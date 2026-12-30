@@ -163,7 +163,7 @@ function MembershipPage({ slug, name, staff, filter, refresh }) {
     fail,
     modal,
     holding: (property) => open('Holding details', { property }),
-    account: (id) => (staff ? '#' : '/' + slug + '/accounts#') + 'owners/' + id,
+    account: (id) => (staff ? '#owners/' : '/' + slug + '#accounts/owners/') + id,
     form: { busy, cancel: () => (modal.m ? view(modal.m) : close()) },
   }
   return (

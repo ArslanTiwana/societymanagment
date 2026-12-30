@@ -204,7 +204,7 @@ const panels = {
   activity: ['Household activity', FileText, Activity],
   profile: ['My account', UserRound, Profile],
 }
-export function Access({ initial, surface }) {
+export function Access({ initial, surface, embedded = false }) {
   const [data, set] = useState(initial),
     [page, setPage] = useState(''),
     [property, pick] = useState(''),
@@ -269,8 +269,9 @@ export function Access({ initial, surface }) {
   useEffect(() => {
     const read = () => {
       const data = latest.current
-      if (location.hash !== '#work') setQueue('')
-      const [tab, ...parts] = location.hash.slice(1).split('/')
+      if (location.hash !== (embedded ? '#accounts/work' : '#work')) setQueue('')
+      const route = location.hash.slice(1)
+      const [tab, ...parts] = (embedded && route.startsWith('accounts/') ? route.slice(9) : route).split('/')
       const id = parts.join('/')
       setPage(tab)
       menu(false)
@@ -278,7 +279,7 @@ export function Access({ initial, surface }) {
       setFilter(id || '')
       if (office && tab === 'owners' && id === 'numbering') {
         show({ op: 'numbers', title: 'Membership numbering', item: {} })
-        history.replaceState(null, '', location.pathname + '#owners')
+        history.replaceState(null, '', location.pathname + (embedded ? '#accounts/owners' : '#owners'))
       } else if (
         id &&
         !resident &&
@@ -315,7 +316,7 @@ export function Access({ initial, surface }) {
                   : ['person', item.name]
           show({ op, title, item })
         }
-        history.replaceState(null, '', location.pathname + '#' + tab)
+        history.replaceState(null, '', location.pathname + '#' + (embedded ? 'accounts/' : '') + tab)
       }
       problem('')
       window.scrollTo(0, 0)
@@ -344,7 +345,7 @@ export function Access({ initial, surface }) {
     if (busy) return
     menu(false)
     show(null)
-    location.hash = p
+    location.hash = (embedded ? 'accounts/' : '') + p
   }
   function open(op, title, item = {}) {
     if (!busy) {
@@ -431,6 +432,16 @@ export function Access({ initial, surface }) {
   }
   const role = office ? (actor.society ? 'Society Super Admin' : 'Platform Super Admin') : labels[actor.kind]
   const base = '/' + society.slug
+  if (embedded) return (
+    <div className="access-shell access-embedded">
+      {error && !drawer && <div className="error" role="alert">{error}</div>}
+      {!enabled && <div className="notice">Account management is off. The basic employee register remains available.</div>}
+      {data.org && (tab !== 'dashboard' || data.org.teams.some((d) => d.cover?.started && [d.head, d.cover.id].includes(actor.id))) && <OrgAlerts ctx={ctx} />}
+      <View ctx={ctx} key={tab + property + (['land', 'registry', 'membership', 'bookings', 'possession', 'transfers', 'certificates', ...Object.keys(communityNav)].includes(tab) ? filter : '')} title={title} />
+      {drawer && <Drawer key={drawer.op} title={drawer.title} close={close} problem={error} busy={busy}><Actions {...drawer} ctx={ctx} /></Drawer>}
+      {notice && <div className="toast row"><Check size={18} />{notice}</div>}
+    </div>
+  )
   return (
     <div
       id="shell"

@@ -491,7 +491,7 @@ export function Editor({ ctx, kind, value: v }) {
       return (
         <div className="stack pad">
           {info}
-          <a className="btn dark" href={'/' + s.slug + '/accounts#work'}>
+          <a className="btn dark" href={'/' + s.slug + '#accounts/work'}>
             Review assigned approval
           </a>
         </div>

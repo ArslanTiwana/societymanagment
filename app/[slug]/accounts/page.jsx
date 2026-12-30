@@ -1,4 +1,4 @@
-import AccessPortal from '../../access/portal'
+import { redirect } from 'next/navigation'
 export default async function Page({ params }) {
-  return <AccessPortal slug={(await params).slug} surface="office" />
+  redirect('/' + (await params).slug + '#accounts/owners')
 }

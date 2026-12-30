@@ -1,5 +1,7 @@
 'use client'
 import { GroupedNav } from './grouped-nav'
+import { Access } from './access/screen'
+import './access/access.css'
 import { communityNav, available, Possession, Transfers, Certificates } from './cases/register'
 import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from './bookings/bookings'
@@ -15,7 +17,6 @@ import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   UsersRound,
-  Network,
   Plus,
   Search,
   Menu,
@@ -159,6 +160,32 @@ const nav = {
   administrators: ['Administrators', ShieldCheck, Administrators],
   history: ['Change history', History, HistoryList],
   settings: ['Settings', Settings2, Settings],
+  accounts: ['Accounts & access', UsersRound, OfficeAccounts],
+}
+const accountTabs = {
+  'accounts-owners': 'Owners',
+  'accounts-properties': 'Property access',
+  'accounts-households': 'Family & renters',
+  'accounts-employees': 'Employees',
+  'accounts-roles': 'Roles & permissions',
+  'accounts-departments': 'Departments',
+  'accounts-work': 'Work assignments',
+  'accounts-requests': 'Resident requests',
+  'accounts-audit': 'Account log',
+}
+function OfficeAccounts({ ctx }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let live = true
+    request('access/' + ctx.data.society.slug + '/office')
+      .then((result) => { if (live) setData(result) })
+      .catch((err) => { if (live) setError(err.message) })
+    return () => { live = false }
+  }, [ctx.data.society.slug])
+  if (error) return <div className="error" role="alert">{error}</div>
+  if (!data) return <p className="muted">Loading accounts & access…</p>
+  return <Access initial={data} surface="office" embedded />
 }
 function SearchPanel({ ctx }) {
   const [q, setQuery] = useState('')
@@ -209,6 +236,7 @@ export function Console({ initial }) {
     root = !actor.society
   const [key, ...parts] = route.split('/')
   const filter = parts.join('/')
+  const activeNav = key === 'accounts' ? 'accounts-' + (parts[0] || 'owners') : key
   const page =
     Object.hasOwn(nav, key) &&
     available(society, key) &&
@@ -377,16 +405,15 @@ export function Console({ initial }) {
               ...Object.keys(communityNav).filter((k) => available(society, k)),
               ...[['05','land'],['06','registry'],['07','membership'],['08','bookings'],['09','possession'],['10','transfers'],['11','certificates']]
                 .filter(([code]) => society.modules[code] === 'Enabled').map(([,id]) => id),
-              'work', 'modules', 'rules', 'administrators', 'history', 'access',
-              ...(society.modules['03'] === 'Enabled' ? ['departments'] : []),
+              'work', 'modules', 'rules', 'administrators', 'history', 'accounts-employees',
+              ...(society.modules['02'] === 'Enabled' ? ['accounts-owners', 'accounts-properties', 'accounts-households', 'accounts-roles', 'accounts-requests', 'accounts-audit', 'accounts-work'] : []),
+              ...(society.modules['03'] === 'Enabled' ? ['accounts-departments', 'accounts-work'] : []),
               ...(root ? ['societies'] : []),
             ]}
-            active={page}
-            render={(id) => id === 'access' ? <a key={id} className="side-item" title="Accounts & access" href={'/' + society.slug + '/accounts'}>
-              <UsersRound size={19} /><span className="navlabel">Accounts &amp; access</span>
-            </a> : id === 'departments' ? <a key={id} className="side-item" title="Departments" href={'/' + society.slug + '/accounts#departments'}>
-              <Network size={19} /><span className="navlabel">Departments</span>
-            </a> : item(id)}
+            active={activeNav}
+            render={(id) => accountTabs[id] ? <button key={id} className={'side-item ' + (activeNav === id ? 'current' : '')} aria-current={activeNav === id ? 'page' : undefined} onClick={() => go('accounts/' + id.slice(9))}>
+              <span className="navlabel">{accountTabs[id]}</span>
+            </button> : item(id)}
             collapsed={collapsed}
             expand={() => collapse(false)}
           />
@@ -461,7 +488,7 @@ export function Console({ initial }) {
               {error}
             </div>
           )}
-          <Body key={route} ctx={ctx} />
+          <Body key={page === 'accounts' ? 'accounts' : route} ctx={ctx} />
         </main>
       </div>
       {drawer && (
