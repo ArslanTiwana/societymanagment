@@ -1,0 +1,42 @@
+---
+description: SocietyManagement architecture, sources of truth, and mandatory dev rules
+alwaysApply: true
+---
+
+# SocietyManagement — project rules
+
+## Sources of truth (in order)
+
+1. `Housing-Society-Requirements.md` — functional scope, 40 modules, **D01–D283**. Cite decision IDs when implementing behavior.
+2. Codebase — actual architecture and behavior. Do not assume a requirement is implemented because it appears in the requirements doc.
+3. `IMPLEMENTATION-STATUS.md` — verified per-module status (update when a module is completed).
+4. `DEVELOPMENT-HANDOVER.md` — current checkpoint and next task.
+
+## Stack (do not replace)
+
+Next.js 16 App Router, React 19, PostgreSQL, Prisma 7 + `pg`, versioned SQL in `db/`. API: `app/api/v1/[...path]/route.js` → `lib/*/service.mjs`.
+
+## Non-negotiables
+
+- **Tenant isolation**: every query scoped by `society` slug.
+- **Server-side permissions**: `lib/access/policy.mjs` pattern (`NN:Action`); never rely on UI alone.
+- **Concurrency**: send `revision` / `version`; handle HTTP **409** with reload.
+- **Schema**: add `db/NNN-*.sql`, then pull/validate/generate Prisma — no destructive reset on real DBs.
+- **No invented features**; no commits of secrets; fictional data only in seeds/tests.
+- **Minimal diffs**; match existing naming, SQL vs Prisma split, and hash-router UI (`app/console.jsx`, `app/kit.jsx`).
+- **Module registry**: `lib/catalog.mjs` — register routes, guards, and feature flags consistently.
+
+## Module work order
+
+Roadmap **26–40** per requirements Section 5. **Next:** Module **26 — Complaints and requests**. Billing rates are `billing_rates`, not `society.rules.charges`.
+
+## Do not confuse
+
+- `society.rules.charges` = application **fee templates** (Module 01), not billing rate schedules.
+- `resident_records` holds bills and resident service rows — extend carefully.
+
+## After completing a module
+
+Update `IMPLEMENTATION-STATUS.md` and `DEVELOPMENT-HANDOVER.md`. Run full test suite before claiming done.
+
+See `AGENTS.md` for full architecture map.

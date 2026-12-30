@@ -164,6 +164,9 @@ test('Owner application, measured charges and refund, financial gates, handover 
       payer: plot.holder,
       kind: 'Bill',
       title: 'Maintenance',
+      principal: 300,
+      penalty: 0,
+      waived_penalty: 0,
       charge: 300,
     },
   })

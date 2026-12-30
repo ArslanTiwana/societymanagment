@@ -1,0 +1,58 @@
+---
+description: Tests, security, regression, and deployment checks for SocietyManagement
+alwaysApply: true
+---
+
+# Testing, security, and deployment
+
+## Before claiming work complete
+
+1. Read the module’s requirements and acceptance checks in `Housing-Society-Requirements.md`.
+2. Implement server-side permission and **cross-society isolation** tests for new behavior.
+3. Run **`npm test`** and report actual results — never claim pass without running.
+4. For release-sensitive changes, run **`npm run build && npm run test:build`** (production build smoke).
+5. Update **`IMPLEMENTATION-STATUS.md`** and **`DEVELOPMENT-HANDOVER.md`** when a module is finished.
+
+## Test layout
+
+- `tests/*.test.mjs` — Node native test runner (`node --test`).
+- `scripts/local-db.mjs` — ephemeral PostgreSQL-compatible DB per run.
+- Add or extend the domain file that matches the module (`registry`, `dashboard`, `community`, etc.).
+
+## Required coverage for new modules
+
+- Happy path and edge cases from requirements acceptance tables.
+- Permission denied without correct `NN:Action` grant.
+- Second society cannot read or mutate first society’s data.
+- Module disabled (`society.modules[code] !== 'Enabled'`) rejects operations.
+- Optimistic concurrency: stale version/revision returns **409** where applicable.
+
+## Security
+
+- Never commit `.env`, passwords, or connection strings.
+- Session cookies HTTP-only; validate auth in API services, not only in client components.
+- Platform super admin scope per **D15** / **D18** — do not broaden audit or access without explicit requirements.
+- File uploads: respect existing size limits and authenticated download patterns (land, registry import, cases).
+- Use parameterized SQL / Prisma — no string-concatenated user input in queries.
+
+## Regression
+
+- Full suite: `npm test` (currently 13 files under `tests/`).
+- Do not disable or skip tests to green CI without owner approval.
+- FOECHS seeds are idempotent on reinstall (`install.mjs`); preserve that behavior.
+
+## Database migrations
+
+- `npm run db:migrate` / `scripts/migrate.mjs` with dedicated connection when needed (`DATABASE_URL_DIRECT`).
+- Validate: `npm run db:validate` && `npm run db:generate`.
+
+## Deployment notes
+
+- Vercel: `vercel-build` runs generate, build, migrate — verify `DATABASE_URL` and production secrets are set in hosting, not in git.
+- **`PLATFORM_INITIAL_PASSWORD`**: first install only.
+- SMTP (**D45–D51**): deferred; do not block module delivery on email unless explicitly scoped.
+
+## Prohibited claims
+
+- Do not state deployment succeeded without verification.
+- Do not state requirements are fully met without mapping to tests or manual checks documented in the handover files.

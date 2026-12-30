@@ -636,6 +636,9 @@ model resident_records {
   title                                                        String
   status                                                       String             @default("Open")
   charge                                                       Int                @default(0)
+  principal                                                    Int?
+  penalty                                                      Int                @default(0)
+  waived_penalty                                               Int                @default(0)
   paid                                                         Int                @default(0)
   payer                                                        String?            @db.Uuid
   portion                                                      String?

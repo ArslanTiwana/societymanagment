@@ -6,6 +6,9 @@ import { membership } from '../../../../lib/membership/service.mjs'
 import { registry } from '../../../../lib/registry/service.mjs'
 import { land } from '../../../../lib/land/service.mjs'
 import { dashboard } from '../../../../lib/dashboard/service.mjs'
+import { billing } from '../../../../lib/billing/service.mjs'
+import { collections } from '../../../../lib/collections/service.mjs'
+import { accounting } from '../../../../lib/accounting/service.mjs'
 import { slug } from '../../../../lib/validation.mjs'
 import { accessApi } from '../../../../lib/access/api.mjs'
 import { cookies } from 'next/headers'
@@ -96,6 +99,28 @@ async function route(req, ctx) {
           auth,
           Object.fromEntries(new URL(req.url).searchParams),
           req.method === 'POST' ? await body(req, 1180000) : null,
+        ),
+      )
+    }
+    if (
+      path.startsWith('billing/') ||
+      path.startsWith('collections/') ||
+      path.startsWith('accounting/')
+    ) {
+      const [resource, name, surface, ...extra] = path.split('/')
+      const service = { billing, collections, accounting }[resource]
+      if (extra.length || !['GET', 'POST'].includes(req.method))
+        return json({ error: 'Unknown operation.' }, 404)
+      const auth = surface === 'staff' ? jar.get('access_staff')?.value : token
+      if (!auth) return json({ error: 'Sign in to continue.' }, 401)
+      return json(
+        await service(
+          db,
+          slug(name),
+          surface,
+          auth,
+          Object.fromEntries(new URL(req.url).searchParams),
+          req.method === 'POST' ? await body(req) : null,
         ),
       )
     }

@@ -184,7 +184,7 @@ export function Form({ children, onSave, label = 'Save changes', busy, cancel, i
     </form>
   )
 }
-export function Table({ headers, children }) {
+export function Table({ headers = [], children }) {
   return (
     <div className="scroll">
       <table>

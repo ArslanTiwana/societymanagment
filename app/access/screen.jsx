@@ -2,6 +2,9 @@
 import { Possession, Transfers, Certificates } from '../cases/register'
 import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from '../bookings/bookings'
+import { Billing } from '../billing/billing'
+import { Collections } from '../collections/collections'
+import { Accounting } from '../accounting/accounting'
 import { Membership } from '../membership/membership'
 import { Registry as PropertyRegistry } from '../registry/registry'
 import { Land } from '../land/land'
@@ -28,6 +31,9 @@ import {
   Files,
   ContactRound,
   BriefcaseBusiness,
+  Wallet,
+  Receipt,
+  Landmark,
 } from 'lucide-react'
 import { Mark, theme, Field, Password, Drawer, Tag } from '../kit'
 import { labels, can } from '../../lib/access/policy.mjs'
@@ -188,6 +194,9 @@ const panels = {
   registry: ['Property registry', House, PropertyRegistry],
   land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Work dashboard', LayoutDashboard, Dashboard],
+  billing: ['Billing & charges', Wallet, Billing],
+  collections: ['Payments & collections', Receipt, Collections],
+  accounting: ['Accounting & budgets', Landmark, Accounting],
   owners: ['Owners', UsersRound, Registry],
   properties: ['Property access', House, PropertyList],
   households: ['Family & renters', ContactRound, Registry],
@@ -248,6 +257,17 @@ export function Access({ initial, surface }) {
         ...(!office && society.modules['09'] === 'Enabled' && can(actor, '09:View') ? ['possession'] : []),
         ...(!office && society.modules['10'] === 'Enabled' && can(actor, '10:View') ? ['transfers'] : []),
         ...(!office && society.modules['11'] === 'Enabled' && can(actor, '11:View') ? ['certificates'] : []),
+        ...(!office &&
+        (society.modules['20'] === 'Enabled' || society.modules['22'] === 'Enabled') &&
+        can(actor, '20:View')
+          ? ['billing']
+          : []),
+        ...(!office && society.modules['21'] === 'Enabled' && can(actor, '21:View') ? ['collections'] : []),
+        ...(!office &&
+        (society.modules['24'] === 'Enabled' || society.modules['25'] === 'Enabled') &&
+        (can(actor, '24:View') || can(actor, '25:View'))
+          ? ['accounting']
+          : []),
         ...extraPages,
         ...(residents && enabled ? ['owners', 'properties', 'households'] : []),
         ...(manage ? ['employees'] : []),
@@ -286,6 +306,9 @@ export function Access({ initial, surface }) {
           'registry',
           'membership',
           'bookings',
+          'billing',
+          'collections',
+          'accounting',
           'possession',
           'transfers',
           'certificates',

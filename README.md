@@ -160,3 +160,16 @@ Sign in at the platform, office, staff or resident portal. Each page checks the 
 | 19 | #emergency | Create a draft, verify the number with the provider and publish. Residents see only published contacts. Editing returns an entry to draft. |
 
 The FOECHS installer adds closed training examples only on an existing fictional property. Existing household and rental fixtures supply 13 and 14. No live pass or emergency contact is seeded. Before use, publish locally verified contacts and assign staff permissions. Run node --test tests/community.test.mjs against the disposable test database.
+
+## Billing, collections, recovery and accounting (20–25)
+
+Office routes: `#billing`, `#collections`, `#accounting`. Staff with the matching `20`–`25` View grants see the same screens in the staff portal. `society.rules.charges` remains application fee templates (Module 01). Billing rates live in `billing_rates` (**D263**).
+
+- **Billing (20)** — Configure monthly and one-time rates by occupancy, class, size, location and exceptions. **Run billing** issues `resident_records` bills without duplicating the same property, rate and period. Occupancy uses recorded physical occupancy (**D255**), not a login. Rate snapshots are stored on `billing_issued`.
+- **Payments (21)** — Record cash, cheque, bank or wallet receipts as pending. Staff verify or reject. Verified amounts use the actual payment date (**D222**, **D224**, **D264**). No payment gateway.
+- **Utilities (22)** — Mark a rate as a society utility. Generation needs no meter reading (**D265**). Private rent stays out of the system (**D256**).
+- **Recovery (23)** — Apply configured late penalties, issue notices, record installment plans and request penalty waivers. An approved waiver reduces the amount due and is not a payment (**D266**).
+- **Accounting (24)** — Chart of accounts, financial years, balanced posted vouchers, year close and matching a verified payment to a bank statement line (**D267**). Closed-year late verification is flagged for review; the exact adjustment journal is not automated.
+- **Budgets (25)** — Annual budgets with dated revisions and remaining vs posted expense lines (**D268**). Expenditure approval still uses existing Module 03 limits.
+
+APIs: `GET`/`POST` `/api/v1/{billing|collections|accounting}/<slug>/<office|staff>`. Writes send the current access `version`.

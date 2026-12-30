@@ -2,6 +2,9 @@
 import { communityNav, available, Possession, Transfers, Certificates } from './cases/register'
 import { KeyRound as PossessionIcon, ArrowRightLeft, FileBadge } from 'lucide-react'
 import { Bookings } from './bookings/bookings'
+import { Billing } from './billing/billing'
+import { Collections } from './collections/collections'
+import { Accounting } from './accounting/accounting'
 import { Membership } from './membership/membership'
 import { ContactRound } from 'lucide-react'
 import { Registry } from './registry/registry'
@@ -34,6 +37,9 @@ import {
   Files,
   Check,
   X,
+  Receipt,
+  Landmark,
+  Wallet,
 } from 'lucide-react'
 import { theme, Mark, Field, Password, Drawer, Line, Toolbar, Empty, Tag } from './kit'
 import { Overview, Directory, Modules, Queue, HistoryList, Administrators, Rules, Settings } from './sections'
@@ -74,6 +80,9 @@ export function Login({ name, profile }) {
           '#dashboard',
           '#membership',
           '#bookings',
+          '#billing',
+          '#collections',
+          '#accounting',
           '#possession',
           '#transfers',
           '#certificates',
@@ -150,6 +159,9 @@ const nav = {
   registry: ['Property registry', RegistryIcon, Registry],
   land: ['Land & master plan', PlanIcon, Land],
   dashboard: ['Administration', ChartNoAxesCombined, Dashboard],
+  billing: ['Billing & charges', Wallet, Billing],
+  collections: ['Payments & collections', Receipt, Collections],
+  accounting: ['Accounting & budgets', Landmark, Accounting],
   overview: ['Overview', LayoutDashboard, Overview],
   societies: ['Societies', Building2, Directory],
   work: ['Work register', ClipboardList, Queue],
@@ -175,7 +187,14 @@ function SearchPanel({ ctx }) {
           (k !== 'membership' || data.society.modules['07'] === 'Enabled') &&
           (k !== 'registry' || data.society.modules['06'] === 'Enabled') &&
           (k !== 'land' || data.society.modules['05'] === 'Enabled') &&
-          (k !== 'dashboard' || data.society.modules['04'] === 'Enabled'),
+          (k !== 'dashboard' || data.society.modules['04'] === 'Enabled') &&
+          (k !== 'billing' ||
+            data.society.modules['20'] === 'Enabled' ||
+            data.society.modules['22'] === 'Enabled') &&
+          (k !== 'collections' || data.society.modules['21'] === 'Enabled') &&
+          (k !== 'accounting' ||
+            data.society.modules['24'] === 'Enabled' ||
+            data.society.modules['25'] === 'Enabled'),
       )
       .map(([k, [title]]) => [title, 'Page', () => go(k)]),
     ...data.directory.map((s) => [s.name + ' · ' + s.city, 'Society', () => select(s.slug)]),
@@ -219,7 +238,10 @@ export function Console({ initial }) {
     (key !== 'membership' || society.modules['07'] === 'Enabled') &&
     (key !== 'registry' || society.modules['06'] === 'Enabled') &&
     (key !== 'land' || society.modules['05'] === 'Enabled') &&
-    (key !== 'dashboard' || society.modules['04'] === 'Enabled')
+    (key !== 'dashboard' || society.modules['04'] === 'Enabled') &&
+    (key !== 'billing' || society.modules['20'] === 'Enabled' || society.modules['22'] === 'Enabled') &&
+    (key !== 'collections' || society.modules['21'] === 'Enabled') &&
+    (key !== 'accounting' || society.modules['24'] === 'Enabled' || society.modules['25'] === 'Enabled')
       ? key
       : 'overview'
   const [heading, , Body] = nav[page]
@@ -369,6 +391,9 @@ export function Console({ initial }) {
         <nav className="navlist">
           {item('overview')}
           {society.modules['04'] === 'Enabled' && item('dashboard')}
+          {(society.modules['20'] === 'Enabled' || society.modules['22'] === 'Enabled') && item('billing')}
+          {society.modules['21'] === 'Enabled' && item('collections')}
+          {(society.modules['24'] === 'Enabled' || society.modules['25'] === 'Enabled') && item('accounting')}
           {society.modules['05'] === 'Enabled' && item('land')}
           {society.modules['06'] === 'Enabled' && item('registry')}
           {society.modules['07'] === 'Enabled' && item('membership')}
@@ -494,13 +519,17 @@ export function Console({ initial }) {
           busy={busy}
         >
           {drawer.kind === 'search' ? (
-            <SearchPanel ctx={ctx} />
+            <div className="drawer-pad stack">
+              <SearchPanel ctx={ctx} />
+            </div>
           ) : drawer.kind === 'switch' ? (
-            data.directory.map((s) => (
-              <Line key={s.slug} title={s.name} sub={s.city + ' · /' + s.slug} onClick={() => select(s.slug)}>
-                {s.slug === society.slug && <Check size={18} />}
-              </Line>
-            ))
+            <div className="drawer-pad stack">
+              {data.directory.map((s) => (
+                <Line key={s.slug} title={s.name} sub={s.city + ' · /' + s.slug} onClick={() => select(s.slug)}>
+                  {s.slug === society.slug && <Check size={18} />}
+                </Line>
+              ))}
+            </div>
           ) : (
             <Editor ctx={ctx} {...drawer} />
           )}

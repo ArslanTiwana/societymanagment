@@ -762,6 +762,11 @@ body:has(dialog[open]) {
   flex: 1;
   overflow-wrap: anywhere;
 }
+.drawer-pad {
+  padding: 24px;
+  box-sizing: border-box;
+  min-width: 0;
+}
 .drawer-main form {
   display: flex;
   min-height: 100%;
@@ -797,6 +802,9 @@ fieldset {
 .field select,
 .field small {
   font-weight: 500;
+}
+.field select {
+  width: 100%;
 }
 .field small {
   font-size: 0.78rem;
@@ -1390,7 +1398,8 @@ td:first-child {
     text-align: center;
   }
   fieldset,
-  .drawer-main .pad {
+  .drawer-main .pad,
+  .drawer-pad {
     padding: 18px;
   }
   .field input,
