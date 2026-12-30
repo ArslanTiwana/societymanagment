@@ -57,7 +57,7 @@ The access API uses `/api/v1/access/<slug>/<surface>` with surface `office`, `re
 
 ## Departments and organization
 
-Open **Accounts & access → Departments** from the office sidebar or use `/<slug>#accounts/departments` after signing in. Staff sign in at `/<slug>/staff`. FOECHS starts with eight sample departments, 16 subdepartments and 11 routing rules. The initial migration runs once per society. It retains the original cases and links existing open complaints, maintenance requests, home visits and facility bookings to the same work register.
+Open **Departments** from the main sidebar or use `/<slug>/accounts#departments` after signing in. Staff sign in at `/<slug>/staff`. FOECHS starts with eight sample departments, 16 subdepartments and 11 routing rules. The initial migration runs once per society. It retains the original cases and links existing open complaints, maintenance requests, home visits and facility bookings to the same work register.
 
 - A new society starts with one General department. Use **Choose templates** before customizing the structure. Selecting any of the 14 templates includes General Administration. Choose individual subdepartments, then set heads and assignments under **People**. The department head and supervisor positions require active work logins.
 - **Routing** supports selected categories, title or request type matches, and one default rule per module. Unmatched work uses the active default department. Work snapshots the category and required approval levels at intake. Changing a rule only affects future work. Use **Work assignments → New case** for explicit routing or an amount in whole rupees.

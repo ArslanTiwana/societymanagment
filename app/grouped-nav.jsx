@@ -1,16 +1,12 @@
 'use client'
-import { ChevronRight, House, UsersRound, ReceiptText, Landmark, HardHat, Wrench, ShieldCheck, BriefcaseBusiness, ChartNoAxesCombined, LayoutGrid } from 'lucide-react'
+import { ChevronDown, House, UsersRound, Wallet, Wrench, BriefcaseBusiness, LayoutGrid } from 'lucide-react'
 
 export const navigationGroups = [
-  { title: 'Properties', icon: House, ids: ['land', 'registry', 'bookings', 'possession', 'transfers', 'certificates'] },
+  { title: 'Properties', icon: House, ids: ['land', 'registry', 'properties', 'bookings', 'possession', 'transfers', 'certificates', 'construction'] },
   { title: 'Members', icon: UsersRound, ids: ['membership', 'owners', 'households', 'residents', 'occupancy', 'family', 'rentals'] },
-  { title: 'Billing & dues', icon: ReceiptText, ids: ['billing', 'payments', 'utilities', 'dues'] },
-  { title: 'Accounts & access', icon: Landmark, ids: ['accounts-owners', 'accounts-properties', 'accounts-households', 'accounts-employees', 'accounts-roles', 'accounts-departments', 'accounts-work', 'accounts-requests', 'accounts-audit', 'societies', 'administrators', 'rules', 'history'] },
-  { title: 'Construction', icon: HardHat, ids: ['construction'] },
-  { title: 'Maintenance', icon: Wrench, ids: ['work', 'requests'] },
-  { title: 'Security', icon: ShieldCheck, ids: ['vehicles', 'workers', 'visitors', 'incidents', 'emergency'] },
-  { title: 'HR & payroll', icon: BriefcaseBusiness, ids: ['employees', 'departments'] },
-  { title: 'Reports', icon: ChartNoAxesCombined, ids: ['reports'] },
+  { title: 'Billing & dues', icon: Wallet, ids: ['billing', 'payments', 'utilities', 'dues'] },
+  { title: 'Operations', icon: Wrench, ids: ['work', 'requests', 'vehicles', 'workers', 'visitors', 'incidents', 'emergency'] },
+  { title: 'Administration', icon: BriefcaseBusiness, ids: ['access', 'employees', 'roles', 'departments', 'audit', 'societies', 'administrators', 'rules', 'history'] },
   { title: 'All modules', icon: LayoutGrid, ids: ['modules'] },
 ]
 
@@ -26,7 +22,7 @@ export function GroupedNav({ available, active, render, collapsed = false, expan
           onClick={(event) => { if (collapsed) { event.preventDefault(); expand?.() } }}>
           <Icon size={19} />
           <span className="navlabel">{title}</span>
-          <ChevronRight size={15} className="nav-group-chevron" />
+          <ChevronDown size={15} className="nav-group-chevron" />
         </summary>
         <div className="nav-group-items">{visible.map(render)}</div>
       </details>
